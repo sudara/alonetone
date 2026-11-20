@@ -108,6 +108,9 @@ header#site_header {
     }
     .user_dropdown {
       position: relative;
+      // Safari only knows the prefixed property
+      -webkit-user-select: none;
+      user-select: none;
       .profile_link {
         z-index: 100;
         display: block;
