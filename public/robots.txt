@@ -111,3 +111,17 @@ Disallow: /*.mp3$
 Disallow: /*.MP3$
 # No indexable content, and crawlers pound it — keep everyone off the login page.
 Disallow: /login
+# Tracks and playlists named "comments" or "history" stay crawlable.
+Allow: /*/tracks/comments$
+Allow: /*/tracks/comments?
+Allow: /*/tracks/history$
+Allow: /*/tracks/history?
+Allow: /*/playlists/*comments$
+Allow: /*/playlists/*comments?
+Allow: /*/playlists/*history$
+Allow: /*/playlists/*history?
+# These per-user pages repeat the track pages, and crawlers request them more than the tracks.
+Disallow: /*/comments$
+Disallow: /*/comments?
+Disallow: /*/history$
+Disallow: /*/history?
