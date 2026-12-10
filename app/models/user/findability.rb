@@ -4,6 +4,8 @@ class User < ApplicationRecord
   module Findability
     extend ActiveSupport::Concern
 
+    SORTS_RANKED_BY_LISTENS = %w[most_listened_to dedicated_listeners].freeze
+
     module ClassMethods
       def currently_online
          User.where(["last_request_at > ?", Time.now.utc - 15.minutes])
@@ -28,9 +30,20 @@ class User < ApplicationRecord
 
       # feeds the users/index subnav
       def paginate_by_params(params)
-        available_sortings = %w[last_uploaded patrons most_listened_to new_artists monster_uploaders dedicated_listeners]
+        available_sortings = %w[last_uploaded patrons new_artists monster_uploaders]
         params[:sort] = 'last_seen' if !params[:sort].present? || !available_sortings.include?(params[:sort])
         send(params[:sort])
+      end
+
+      def ranked_by_listens?(sort)
+        SORTS_RANKED_BY_LISTENS.include?(sort)
+      end
+
+      # The ranking reads a month of listens, which is too slow to run for each page view
+      def ids_ranked_by_listens(sort)
+        return [] unless ranked_by_listens?(sort)
+
+        Rails.cache.fetch("users/ids_ranked_by/#{sort}", expires_in: 1.hour) { send(sort).pluck(:id) }
       end
 
       protected

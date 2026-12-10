@@ -6,10 +6,7 @@ class UsersController < ApplicationController
     @page_title = "#{params[:sort] ? "#{params[:sort].titleize} - " : ''} Musicians and Listeners"
     @tab = 'browse'
     @sort = params[:sort]
-    @pagy, @users = pagy(User.with_preloads.paginate_by_params(params),
-      limit: @sort == 'patrons' ? 100 : 20)
-    @user_count = User.count
-    @active     = User.where("assets_count > 0").count
+    @pagy, @users = paginate_users
   end
 
   def show
@@ -141,6 +138,17 @@ class UsersController < ApplicationController
 
   def user_params_with_ip
     user_params.merge(current_login_ip: request.remote_ip)
+  end
+
+  def paginate_users
+    return paginate_users_ranked_by_listens if User.ranked_by_listens?(@sort)
+
+    pagy(User.with_preloads.paginate_by_params(params), limit: @sort == 'patrons' ? 100 : 20)
+  end
+
+  def paginate_users_ranked_by_listens
+    page, ids = pagy(User.ids_ranked_by_listens(@sort), limit: 20)
+    [page, User.with_preloads.in_order_of(:id, ids)]
   end
 
   def prepare_meta_tags

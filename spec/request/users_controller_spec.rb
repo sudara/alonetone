@@ -74,6 +74,68 @@ RSpec.describe UsersController, type: :request do
     end
   end
 
+  context "GET index sorted by listens" do
+    around do |example|
+      original = Rails.cache
+      Rails.cache = ActiveSupport::Cache::MemoryStore.new
+      example.run
+      Rails.cache = original
+    end
+
+    def listed_user_ids
+      response.body.scan(/id="user_(\d+)"/).flatten.map(&:to_i)
+    end
+
+    def play_arthurs_track(times)
+      times.times do
+        Listen.create!(asset: assets(:valid_arthur_mp3), listener: users(:sudara), track_owner: users(:arthur))
+      end
+    end
+
+    it "ranks musicians by plays in the last month" do
+      get "/users/by/most_listened_to"
+
+      expect(response).to be_successful
+      expect(listed_user_ids.first(2)).to eq([users(:jamie_kiesl).id, users(:sudara).id])
+    end
+
+    it "ranks listeners by listens in the last month" do
+      get "/users/by/dedicated_listeners"
+
+      expect(response).to be_successful
+      expect(listed_user_ids.first(2)).to eq([users(:sudara).id, users(:arthur).id])
+    end
+
+    it "leaves out plays older than a month" do
+      Listen.where(track_owner: users(:jamie_kiesl)).update_all(created_at: 2.months.ago)
+
+      get "/users/by/most_listened_to"
+
+      expect(listed_user_ids).to eq([users(:sudara).id])
+    end
+
+    it "keeps the ranking for an hour" do
+      get "/users/by/most_listened_to"
+      ranking = listed_user_ids
+      play_arthurs_track(4)
+
+      get "/users/by/most_listened_to"
+      expect(listed_user_ids).to eq(ranking)
+
+      travel_to(61.minutes.from_now) do
+        get "/users/by/most_listened_to"
+        expect(listed_user_ids.first).to eq(users(:arthur).id)
+      end
+    end
+
+    it "serves an empty page past the end of the ranking" do
+      get "/users/by/most_listened_to", params: { page: 99 }
+
+      expect(response).to be_successful
+      expect(listed_user_ids).to be_empty
+    end
+  end
+
   context "POST create" do
     let(:params) do
       {
