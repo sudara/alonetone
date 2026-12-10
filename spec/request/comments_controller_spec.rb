@@ -233,6 +233,27 @@ RSpec.describe CommentsController, type: :request do
       expect(response).to be_successful
     end
 
+    it "loads the commenters and track owners of a user's comments page at once" do
+      commenters = [users(:henri_willig), users(:william_shatner), users(:jamie_kiesl)]
+      commenters.each do |commenter|
+        Comment.create!(commentable: assets(:valid_arthur_mp3), commenter: commenter, body: "nice from #{commenter.login}")
+      end
+      commented_on = [assets(:valid_mp3), assets(:another_valid_asset_to_test_on_latest)]
+      commented_on.each do |asset|
+        Comment.create!(commentable: asset, commenter: users(:arthur), body: "arthur on #{asset.permalink}")
+      end
+      track_owner_ids = commented_on.map(&:user_id)
+      one_by_one = lambda do |queries, table|
+        queries.filter_map { |sql| sql[/FROM `#{table}` WHERE `#{table}`.`user_id` = (\d+)/, 1]&.to_i }
+      end
+
+      queries = capture_queries { get user_comments_path('arthur') }
+
+      expect(response).to be_successful
+      expect(one_by_one.call(queries, 'profiles')).not_to include(*commenters.map(&:id), *track_owner_ids)
+      expect(one_by_one.call(queries, 'settings')).not_to include(*track_owner_ids)
+    end
+
     it "allows a guest to comment on a track" do
       expect do
         post "/comments", params: params, headers: { 'X-Requested-With' => 'XMLHttpRequest' }

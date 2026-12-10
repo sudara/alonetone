@@ -27,8 +27,8 @@ class Comment < ActiveRecord::Base
 
   def self.with_preloads
     includes(
-      commenter: { avatar_image_attachment: :blob },
-      commentable: { user: { avatar_image_attachment: :blob } }
+      commenter: [:profile, { avatar_image_attachment: :blob }],
+      commentable: { user: [:profile, :settings, { avatar_image_attachment: :blob }] }
     )
   end
 
