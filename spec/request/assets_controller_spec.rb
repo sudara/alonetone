@@ -247,22 +247,39 @@ RSpec.describe AssetsController, type: :request do
   end
 
   context "#radio" do
-    %w[those_you_follow songs_you_have_not_heard mangoz_shuffle].each do |source|
+    %w[those_you_follow songs_you_have_not_heard mangoz_shuffle your_favorite_alonetoners].each do |source|
       it "404s when a guest requests #{source}" do
         get radio_source_home_path(source)
         expect(response).to have_http_status(:not_found)
       end
     end
 
-    it "ignores a non-numeric items param instead of raising" do
-      get "/radio/latest/c99"
-      expect(response).to be_successful
+    it "renders the requested page size" do
+      get "/radio/latest/2"
+      expect(Nokogiri::HTML(response.body).css('#radio_tracks .asset').size).to eq(2)
     end
 
-    it "caps the items param" do
-      stub_const('Asset::Radio::MAX_LIMIT', 2)
-      get "/radio/latest/3049"
-      expect(Nokogiri::HTML(response.body).css('#radio_tracks .asset').size).to eq(2)
+    ["c99", "0", "012", "2abc", (Asset::Radio::MAX_LIMIT + 1).to_s, "3049"].each do |items|
+      it "404s for the page size #{items}" do
+        get "/radio/latest/#{items}"
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    it "404s for a page past the last one" do
+      get "/radio/latest", params: { page: 9999 }
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "404s for a channel that does not exist" do
+      get "/radio/1387"
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "plays latest when the radio cookie names a channel that does not exist" do
+      cookies[:radio] = '1387'
+      get "/radio"
+      expect(response).to be_successful
     end
   end
 

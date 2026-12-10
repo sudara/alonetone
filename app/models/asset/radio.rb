@@ -6,6 +6,10 @@ class Asset < ApplicationRecord
 
     DEFAULT_LIMIT = 20
     MAX_LIMIT = 50
+    CHANNELS = %w[
+      latest popular most_favorited favorites spam
+      those_you_follow songs_you_have_not_heard mangoz_shuffle your_favorite_alonetoners
+    ].freeze
 
     module ClassMethods
       def radio(channel, user)

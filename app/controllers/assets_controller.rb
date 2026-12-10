@@ -66,15 +66,17 @@ class AssetsController < ApplicationController
   end
 
   def radio
+    raise ActionController::RoutingError, 'Page Not Found' unless radio_channel_exists? && radio_page_size_allowed?
+
     params[:source] = (params[:source] || cookies[:radio] || 'latest')
     @channel = params[:source].humanize
-    if !logged_in? && %w[those_you_follow songs_you_have_not_heard mangoz_shuffle].include?(params[:source])
+    if !logged_in? && %w[those_you_follow songs_you_have_not_heard mangoz_shuffle your_favorite_alonetoners].include?(params[:source])
       flash[:error] = "Sorry. Page you've been looking for is not found."
       raise ActionController::RoutingError, 'Page Not Found'
     end
     @page_title = "#{@channel} radio"
-    items = params[:items].to_i.clamp(0, Asset::Radio::MAX_LIMIT)
-    @pagy, @assets = pagy(Asset.radio(params[:source], current_user), limit: items.positive? ? items : nil)
+    @pagy, @assets = pagy(Asset.radio(params[:source], current_user), limit: params[:items]&.to_i)
+    raise ActionController::RoutingError, 'Page Not Found' unless @pagy.in_range?
   end
 
   def top
@@ -193,6 +195,18 @@ class AssetsController < ApplicationController
   end
 
   protected
+
+  def radio_channel_exists?
+    params[:source].nil? || Asset::Radio::CHANNELS.include?(params[:source])
+  end
+
+  # Only the plain number passes, so "012" or "12abc" can't be more URLs for the same page.
+  def radio_page_size_allowed?
+    return true if params[:items].nil?
+
+    size = params[:items].to_i
+    size.to_s == params[:items] && size.between?(1, Asset::Radio::MAX_LIMIT)
+  end
 
   def notify_followers_of(assets)
     @user.followers.includes(:settings).where('settings.email_new_tracks = ?', true).pluck(:id).each do |follower_id|
