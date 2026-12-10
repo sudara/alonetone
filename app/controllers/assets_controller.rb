@@ -73,7 +73,7 @@ class AssetsController < ApplicationController
       raise ActionController::RoutingError, 'Page Not Found'
     end
     @page_title = "#{@channel} radio"
-    items = params[:items].to_i
+    items = params[:items].to_i.clamp(0, Asset::Radio::MAX_LIMIT)
     @pagy, @assets = pagy(Asset.radio(params[:source], current_user), limit: items.positive? ? items : nil)
   end
 

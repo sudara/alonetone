@@ -5,6 +5,7 @@ class Asset < ApplicationRecord
     extend ActiveSupport::Concern
 
     DEFAULT_LIMIT = 20
+    MAX_LIMIT = 50
 
     module ClassMethods
       def radio(channel, user)

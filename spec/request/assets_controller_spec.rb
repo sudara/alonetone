@@ -258,6 +258,12 @@ RSpec.describe AssetsController, type: :request do
       get "/radio/latest/c99"
       expect(response).to be_successful
     end
+
+    it "caps the items param" do
+      stub_const('Asset::Radio::MAX_LIMIT', 2)
+      get "/radio/latest/3049"
+      expect(Nokogiri::HTML(response.body).css('#radio_tracks .asset').size).to eq(2)
+    end
   end
 
   context "#show.mp3" do
