@@ -44,7 +44,7 @@ class ApplicationController < ActionController::Base
 
   def show_404
     @message = helpful_404_message
-    render 'pages/four_oh_four', status: 404
+    render 'pages/four_oh_four', status: 404, formats: :html
   end
 
   def helpful_404_message

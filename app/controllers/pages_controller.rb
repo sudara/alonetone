@@ -40,12 +40,12 @@ class PagesController < ApplicationController
 
   def error
     @page_title = "Something Broke!"
-    render status: 500
+    render status: 500, formats: :html
   end
 
   def four_oh_four
     @page_title = "404 Not found"
-    render status: 404
+    render status: 404, formats: :html
   end
 
   def help_an_app_support_brutha_out

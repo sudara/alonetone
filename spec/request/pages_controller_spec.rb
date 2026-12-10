@@ -53,4 +53,38 @@ RSpec.describe PagesController, type: :request do
       expect(response.body).to include("OK  puma: up")
     end
   end
+
+  describe "error pages" do
+    it "renders the html 404 page when an action raises not found for another format" do
+      get "/willstudd/playlists/rockfort/no-such-track.mp3"
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.media_type).to eq("text/html")
+    end
+
+    context "with error pages on, as in production" do
+      around do |example|
+        env_config = Rails.application.env_config
+        original = env_config.slice("action_dispatch.show_exceptions", "action_dispatch.show_detailed_exceptions")
+        env_config.merge!("action_dispatch.show_exceptions" => :all, "action_dispatch.show_detailed_exceptions" => false)
+        example.run
+      ensure
+        env_config.merge!(original)
+      end
+
+      it "renders the html 404 page for an unknown path with a non-html extension" do
+        get "/media/sitemap.xml"
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.media_type).to eq("text/html")
+      end
+
+      it "renders the html error page when an action fails for a non-html format" do
+        get "/raise_error.xml"
+
+        expect(response).to have_http_status(:internal_server_error)
+        expect(response.media_type).to eq("text/html")
+      end
+    end
+  end
 end
