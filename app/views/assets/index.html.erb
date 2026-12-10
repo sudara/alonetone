@@ -9,12 +9,12 @@
       <% end %>
 
       <div>
-        <%= cache([@user, moderator?, @pagy.page]) do %>
+        <%= cache([@user, moderator?, logged_in?, @pagy.page]) do %>
         <% if @user.assets_count > 0 %>
           <div class="mini_paginator top_paginator">
             <%== pagy_nav @pagy %>
           </div>
-          <%= render 'shared/tracklist', assets: @assets, cached: true %>
+          <%= render 'shared/tracklist', assets: @assets %>
           <div class="mini_paginator bottom_paginator">
             <%== pagy_nav @pagy %>
           </div>

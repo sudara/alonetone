@@ -107,7 +107,7 @@
         <%# Can't use shared/tracklist: each row needs a per-favorite local for the "favorited by" line. %>
         <div class="box" data-controller="tracklist">
           <% @favorites.each do |favorite| %>
-            <%= render partial: 'assets/asset', layout: 'assets/normal_playback', locals: { asset: favorite.asset, favorite: favorite } %>
+            <%= render partial: 'assets/normal_playback', locals: { asset: favorite.asset, favorite: favorite } %>
           <% end %>
         </div>
         <div class="below_box">

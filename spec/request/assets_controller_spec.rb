@@ -7,6 +7,25 @@ RSpec.describe AssetsController, type: :request do
     akismet_stub_response_ham
   end
 
+  shared_context "with fragment caching on" do
+    around do |example|
+      original = [ActionController::Base.perform_caching, ActionController::Base.cache_store]
+      ActionController::Base.perform_caching = true
+      ActionController::Base.cache_store = :memory_store
+      example.run
+    ensure
+      ActionController::Base.perform_caching, ActionController::Base.cache_store = original
+    end
+
+    # The comment form is inside each track row, so its render count shows if the row body ran.
+    def comment_form_renders(&block)
+      count = 0
+      counter = ->(*, payload) { count += 1 if payload[:identifier].end_with?('assets/_comment.html.erb') }
+      ActiveSupport::Notifications.subscribed(counter, 'render_partial.action_view', &block)
+      count
+    end
+  end
+
   around do |example|
     # Switch back to filesystem storage for this particular controller because
     # it needs to store and retrieve files. We also use Fastly
@@ -220,6 +239,17 @@ RSpec.describe AssetsController, type: :request do
       get user_tracks_path('joeblow')
       expect(response.body).to include("Looks like joeblow hasn't uploaded anything yet!")
     end
+
+    context "with fragment caching on" do
+      include_context "with fragment caching on"
+
+      it "does not show a member the track list cached for a guest" do
+        get user_tracks_path('sudara')
+        create_user_session(users(:arthur))
+        get user_tracks_path('sudara')
+        expect(Nokogiri::HTML(response.body).css('.asset .add_to_favorites')).to be_present
+      end
+    end
   end
 
   context "#waveform" do
@@ -280,6 +310,23 @@ RSpec.describe AssetsController, type: :request do
       cookies[:radio] = '1387'
       get "/radio"
       expect(response).to be_successful
+    end
+
+    context "with fragment caching on" do
+      include_context "with fragment caching on"
+
+      it "does not render a cached track row again" do
+        expect(comment_form_renders { get "/radio/latest" }).to be_positive
+        expect(comment_form_renders { get "/radio/latest" }).to eq(0)
+        expect(Nokogiri::HTML(response.body).css('#radio_tracks .asset .comment_form')).to be_present
+      end
+
+      it "does not show a member the rows cached for a guest" do
+        get "/radio/latest"
+        create_user_session(users(:arthur))
+        get "/radio/latest"
+        expect(Nokogiri::HTML(response.body).css('#radio_tracks .asset .add_to_favorites')).to be_present
+      end
     end
   end
 

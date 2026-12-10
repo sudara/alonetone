@@ -168,7 +168,7 @@
         <div id="user_popular" class="box" data-controller="tracklist">
           <%= link_to " ", user_tracks_path(@user),
           class: 'view_more_tracks', title: "uploaded mp3s by #{@user.name}" if @user.assets_count > 5%>
-          <%= render partial: 'assets/asset', layout: 'assets/normal_playback', collection: @popular_tracks %>
+          <%= render partial: 'assets/normal_playback', collection: @popular_tracks, as: :asset %>
         </div>
       </div>
     <% end %>

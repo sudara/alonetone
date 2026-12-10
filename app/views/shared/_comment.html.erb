@@ -1,5 +1,5 @@
 <% if should_display_track_with_comment? %>
-  <%= render(partial: 'assets/asset', layout: 'assets/normal_playback',
+  <%= render(partial: 'assets/normal_playback',
     locals: { asset: comment.commentable }) if comment.commentable_type == "Asset" && comment.commentable %>
 <% end %>
 
