@@ -60,6 +60,16 @@ module RSpec
       def perform_queries(count:)
         QueryCounter.new(count: count)
       end
+
+      # Returns the SQL of each query the block runs.
+      #
+      # queries = capture_queries { get some_path }
+      def capture_queries(&block)
+        queries = []
+        callback = ->(*, payload) { queries << payload[:sql] }
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record', &block)
+        queries
+      end
     end
   end
 end

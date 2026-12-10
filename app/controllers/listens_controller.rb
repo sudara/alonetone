@@ -15,7 +15,15 @@ class ListensController < ApplicationController
   protected
 
   def find_listen_history
-    @listens_pagy, @listens = pagy(@user.listens, page_key: 'listens_page', limit: 10)
+    @listens_pagy, @listens = pagy(listening_history, page_key: 'listens_page', limit: 10)
+    return unless current_user_is_admin_or_owner?(@user)
+
     @track_plays_pagy, @track_plays = pagy(@user.track_plays, page_key: 'track_plays_page', limit: 10)
+  end
+
+  def listening_history
+    # Sorted by created_at, MySQL walks the whole created_at index to find one listener's rows
+    @user.listens.reorder(id: :desc)
+      .preload(asset: { user: [:profile, :settings, { avatar_image_attachment: :blob }] })
   end
 end
