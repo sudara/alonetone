@@ -9,6 +9,10 @@ class Asset < ApplicationRecord
 
     module ClassMethods
       def radio(channel, user)
+        radio_channel(channel, user).preload(user: [:profile, :settings, { avatar_image_attachment: :blob }])
+      end
+
+      def radio_channel(channel, user)
         case channel
         when 'favorites'
             published.favorited
