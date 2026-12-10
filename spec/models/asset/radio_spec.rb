@@ -22,4 +22,16 @@ RSpec.describe Asset::Radio, type: :model do
       expect(asset.user.avatar_image_attachment.association(:blob)).to be_loaded
     end
   end
+
+  describe ".radio_depth" do
+    it "stops the count at the depth limit" do
+      stub_const('Asset::Radio::MAX_DEPTH', 2)
+
+      expect(Asset.radio_depth(Asset.radio('latest', nil))).to eq(2)
+    end
+
+    it "keeps a lower limit that the channel sets" do
+      expect(Asset.radio_depth(Asset.radio('latest', nil).limit(1))).to eq(1)
+    end
+  end
 end

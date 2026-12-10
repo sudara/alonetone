@@ -301,6 +301,34 @@ RSpec.describe AssetsController, type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "404s past the depth limit" do
+      stub_const('Asset::Radio::MAX_DEPTH', 2)
+      get "/radio/latest/2", params: { page: 2 }
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "stops the pager at the depth limit" do
+      stub_const('Asset::Radio::MAX_DEPTH', 4)
+      get "/radio/latest/2"
+      expect(response.body).to include('page=2')
+      expect(response.body).not_to include('page=3')
+    end
+
+    %w[latest popular most_favorited favorites].each do |source|
+      it "plays #{source} for a guest" do
+        get radio_source_home_path(source)
+        expect(response).to be_successful
+      end
+    end
+
+    %w[those_you_follow songs_you_have_not_heard mangoz_shuffle your_favorite_alonetoners].each do |source|
+      it "plays #{source} for a member" do
+        create_user_session(users(:arthur))
+        get radio_source_home_path(source)
+        expect(response).to be_successful
+      end
+    end
+
     it "404s for a channel that does not exist" do
       get "/radio/1387"
       expect(response).to have_http_status(:not_found)

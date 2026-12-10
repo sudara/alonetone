@@ -6,6 +6,7 @@ class Asset < ApplicationRecord
 
     DEFAULT_LIMIT = 20
     MAX_LIMIT = 50
+    MAX_DEPTH = 500
     CHANNELS = %w[
       latest popular most_favorited favorites spam
       those_you_follow songs_you_have_not_heard mangoz_shuffle your_favorite_alonetoners
@@ -14,6 +15,11 @@ class Asset < ApplicationRecord
     module ClassMethods
       def radio(channel, user)
         radio_channel(channel, user).preload(user: [:profile, :settings, { avatar_image_attachment: :blob }])
+      end
+
+      # The pager counts up to MAX_DEPTH tracks, because a full COUNT(*) on assets is slow.
+      def radio_depth(tracks)
+        tracks.unscope(:order).limit([tracks.limit_value, MAX_DEPTH].compact.min).count(:all)
       end
 
       def radio_channel(channel, user)
