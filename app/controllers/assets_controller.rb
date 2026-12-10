@@ -69,6 +69,8 @@ class AssetsController < ApplicationController
     raise ActionController::RoutingError, 'Page Not Found' unless radio_channel_exists? && radio_page_size_allowed?
 
     params[:source] = (params[:source] || cookies[:radio] || 'latest')
+    raise ActionController::RoutingError, 'Page Not Found' if params[:source] == 'spam' && !moderator?
+
     @channel = params[:source].humanize
     if !logged_in? && %w[those_you_follow songs_you_have_not_heard mangoz_shuffle your_favorite_alonetoners].include?(params[:source])
       flash[:error] = "Sorry. Page you've been looking for is not found."

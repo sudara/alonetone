@@ -329,6 +329,29 @@ RSpec.describe AssetsController, type: :request do
       end
     end
 
+    it "404s when a guest requests spam" do
+      get radio_source_home_path('spam')
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "404s when a member who is not a moderator requests spam" do
+      create_user_session(users(:arthur))
+      get radio_source_home_path('spam')
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "404s when the radio cookie of a guest names spam" do
+      cookies[:radio] = 'spam'
+      get "/radio"
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "plays spam for a moderator" do
+      create_user_session(users(:sandbags))
+      get radio_source_home_path('spam')
+      expect(response).to be_successful
+    end
+
     it "404s for a channel that does not exist" do
       get "/radio/1387"
       expect(response).to have_http_status(:not_found)
