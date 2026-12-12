@@ -214,13 +214,13 @@
      <% end %>
     </div>
   </div>
-  <% if @user.followees.present? %>
+  <% if @followees.present? %>
     <div id="user_follows_area">
       <h2 class="area_heading">
         Who <%= @user.name %> follows
       </h2>
       <div class="area_content" data-controller="followees" data-action="resize@window->followees#resize">
-        <%= render partial: 'shared/users_to_edge', locals: { users: @user.followees } %>
+        <%= render partial: 'shared/users_to_edge', locals: { users: @followees } %>
       </div>
     </div>
   <% end %>

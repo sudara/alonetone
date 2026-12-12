@@ -167,6 +167,7 @@ class UsersController < ApplicationController
     @track_plays = @user.track_plays.from_user.limit(10)
     @favorites = @user.tracks.with_preloads.favorites.recent.limit(5).collect(&:asset)
     @comments = @user.comments_received.with_preloads.public_or_private(display_private_comments?).limit(5)
+    @followees = @user.followees.with_preloads
     @other_users_with_same_ip = User.with_same_ip_as(@user).pluck(:login) if @user.current_login_ip.present?
     unless current_user_is_admin_or_owner?(@user)
       @popular_tracks = @popular_tracks.published

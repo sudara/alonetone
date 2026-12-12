@@ -72,6 +72,20 @@ RSpec.describe UsersController, type: :request do
       # from assets(:asset_with_relations_for_soft_delete)
       expect(response.body).to match(/Asset to test soft deletion of relations/)
     end
+
+    it "does not run more queries when the user follows more people" do
+      user = users(:jamie_kiesl)
+      user.add_or_remove_followee(users(:henri_willig).id)
+      get user_home_path(user)
+      queries_for_one = capture_queries { get user_home_path(user) }
+
+      user.add_or_remove_followee(users(:will_studd).id)
+      user.add_or_remove_followee(users(:william_shatner).id)
+      queries_for_three = capture_queries { get user_home_path(user) }
+
+      expect(response.body.scan('user_small_avatar').size).to eq(3)
+      expect(queries_for_three.size).to eq(queries_for_one.size)
+    end
   end
 
   context "GET index sorted by listens" do
