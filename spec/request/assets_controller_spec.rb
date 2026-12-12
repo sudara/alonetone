@@ -145,6 +145,24 @@ RSpec.describe AssetsController, type: :request do
       expect(response).to be_successful
     end
 
+    it "does not run more queries when more members play and favorite the track" do
+      asset = assets(:valid_mp3)
+      fan = lambda do |user|
+        Listen.create!(asset: asset, listener: user, track_owner: asset.user)
+        user.toggle_favorite(asset)
+      end
+      fan.call(users(:henri_willig))
+      get user_track_path(asset.user, asset)
+      queries_before = capture_queries { get user_track_path(asset.user, asset) }
+
+      fan.call(users(:will_studd))
+      fan.call(users(:william_shatner))
+      queries_after = capture_queries { get user_track_path(asset.user, asset) }
+
+      expect(response.body).to include(user_home_path(users(:william_shatner)))
+      expect(queries_after.size).to eq(queries_before.size)
+    end
+
     it "should render without errors (white)" do
       get user_track_path('sudara', 'song1'), params: { white: true }
       expect(response).to be_successful

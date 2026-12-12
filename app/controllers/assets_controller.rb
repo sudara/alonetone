@@ -322,8 +322,8 @@ class AssetsController < ApplicationController
   def set_related_show_variables
     @listens = @asset.listens
     @comments = @asset.comments.with_preloads.public_or_private(display_private_comments?)
-    @listeners = @asset.recent_listeners(limit: 6)
-    @favoriters = @asset.favoriters
+    @listeners = @asset.recent_listeners(limit: 6).with_preloads
+    @favoriters = @asset.favoriters.with_preloads
     @page_title = "#{@asset.name} by #{@user.name}"
     @description = @page_title + " - #{@asset[:description]}"
     @single_track = true
