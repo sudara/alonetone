@@ -13,7 +13,7 @@
 </h2>
 
 <ul class="tracklist">
-<% @playlist.tracks.each do |track| %>
+<% @tracks.each do |track| %>
   <li data-tracklist-target="track"
     class="<%= 'active' if first_active_track?(track, @asset) %>"
     <%= tag.attributes(data: track_descriptor_data(track.asset,

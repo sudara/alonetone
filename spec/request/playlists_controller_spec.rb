@@ -221,6 +221,59 @@ RSpec.describe PlaylistsController, type: :request do
     end
   end
 
+  context "a track in a playlist" do
+    it "loads the commenters of the track at once" do
+      playlist = playlists(:jamie_kiesl_loves)
+      asset = assets(:henri_willig_finest_cheese)
+      commenters = [users(:william_shatner), users(:sudara), users(:will_studd)]
+      commenters.each do |commenter|
+        Comment.create!(commentable: asset, commenter: commenter, body: "nice from #{commenter.login}")
+      end
+
+      queries = capture_queries { get user_show_track_in_playlist_path(playlist.user, playlist, asset) }
+      profile_lookups = queries.filter_map { |sql| sql[/FROM `profiles` WHERE `profiles`.`user_id` = (\d+)/, 1]&.to_i }
+      avatar_lookups = queries.filter_map do |sql|
+        sql[/`active_storage_attachments`.`record_id` = (\d+) AND `active_storage_attachments`.`record_type` = 'User'/, 1]&.to_i
+      end
+
+      expect(response).to be_successful
+      expect(response.body).to include("nice from #{commenters.last.login}")
+      expect(profile_lookups).not_to include(*commenters.map(&:id))
+      expect(avatar_lookups).not_to include(*commenters.map(&:id))
+    end
+
+    it "finds the track without a join to its asset and user" do
+      playlist = playlists(:jamie_kiesl_loves)
+
+      queries = capture_queries do
+        get user_show_track_in_playlist_path(playlist.user, playlist, assets(:henri_willig_finest_cheese))
+      end
+
+      expect(response).to be_successful
+      expect(queries.grep(/FROM `tracks` LEFT OUTER JOIN/)).to be_empty
+    end
+  end
+
+  context "the track list of a playlist" do
+    it "loads the audio files of tracks without a title at once" do
+      playlist = playlists(:jamie_kiesl_loves)
+      untitled = [assets(:henri_willig_finest_cheese), assets(:valid_arthur_mp3)]
+      untitled.each { |asset| asset.update_column(:title, nil) }
+      blob_ids = untitled.map { |asset| asset.audio_file.blob.id }
+
+      queries = capture_queries { get user_playlist_path(playlist.user, playlist) }
+      attachment_lookups = queries.filter_map do |sql|
+        sql[/`active_storage_attachments`.`record_id` = (\d+) AND `active_storage_attachments`.`record_type` = 'Asset'/, 1]&.to_i
+      end
+      blob_lookups = queries.filter_map { |sql| sql[/FROM `active_storage_blobs` WHERE `active_storage_blobs`.`id` = (\d+)/, 1]&.to_i }
+
+      expect(response).to be_successful
+      expect(response.body).to include(*untitled.map { |asset| asset.reload.name })
+      expect(attachment_lookups).not_to include(*untitled.map(&:id))
+      expect(blob_lookups).not_to include(*blob_ids)
+    end
+  end
+
   describe "someone using the old theme" do
     it "visits a public playlist" do
       create_user_session(users(:william_shatner))

@@ -15,6 +15,18 @@ RSpec.describe Comment, type: :model do
         end
       end.to perform_queries(count: 8)
     end
+
+    it 'loads the commenters without the tracks they commented on' do
+      queries = capture_queries do
+        Comment.with_commenters.each do |comment|
+          comment.commenter&.profile
+          comment.commenter&.avatar_image&.attached?
+        end
+      end
+
+      expect(queries.grep(/FROM `(profiles|active_storage_attachments)`/)).to all(match(/ IN \(/))
+      expect(queries.grep(/FROM `assets`/)).to be_empty
+    end
   end
 
   context "validation" do

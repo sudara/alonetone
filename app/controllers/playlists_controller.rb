@@ -30,7 +30,7 @@ class PlaylistsController < ApplicationController
 
   def show
     find_track_and_asset_in_playlist
-    @comments = @asset.comments.public_or_private(display_private_comments?) if @asset
+    @comments = @asset.comments.with_commenters.public_or_private(display_private_comments?) if @asset
     respond_to do |format|
       format.html do
         lazily_create_waveform_if_needed if @asset
@@ -120,7 +120,9 @@ class PlaylistsController < ApplicationController
   def find_track_and_asset_in_playlist
     return unless params[:asset_id].present?
 
-    @asset = Asset.where(id: @playlist.tracks.pluck(:asset_id), permalink: params[:asset_id]).take!
+    # @playlist.tracks includes assets and users, and pluck turns that into two joins
+    asset_ids = Track.where(playlist: @playlist).pluck(:asset_id)
+    @asset = Asset.where(id: asset_ids, permalink: params[:asset_id]).take!
 
     # there may be many of the same asset in the playlist, but we're only ever going to refer to the first
     @track = @playlist.tracks.where(asset_id: @asset.id).take!
@@ -158,6 +160,7 @@ class PlaylistsController < ApplicationController
   end
 
   def find_tracks
-    @tracks = @playlist.tracks if @playlist
+    # A track without a title shows the name of its audio file
+    @tracks = @playlist.tracks.preload(asset: { audio_file_attachment: :blob }) if @playlist
   end
 end

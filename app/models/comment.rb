@@ -32,6 +32,11 @@ class Comment < ActiveRecord::Base
     )
   end
 
+  # For the comments of one track, where the page already has the track and its owner
+  def self.with_commenters
+    includes(commenter: [:profile, { avatar_image_attachment: :blob }])
+  end
+
   def self.destroy_deleted_older_than_30_days(limit: nil, dry_run: false)
     scope = destroyable
     scope = scope.limit(limit) if limit
