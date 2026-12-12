@@ -42,12 +42,8 @@ class Comment < ActiveRecord::Base
     scope = scope.limit(limit) if limit
     return scope.count if dry_run
 
-    destroyed = 0
-    scope.find_each do |comment|
-      comment.destroy!
-      destroyed += 1
-    end
-    destroyed
+    # No callbacks: soft deletion already dropped the counts, and old blog comments can't load their parent.
+    scope.in_batches(of: 1000).delete_all
   end
 
   has_many :replies, as: :commentable, class_name: 'Comment'

@@ -44,6 +44,24 @@ RSpec.describe PurgeEligibleRecordsJob do
     expect(Comment.with_deleted.exists?(comment.id)).to be(false)
   end
 
+  it 'destroys a soft-deleted comment whose parent model no longer exists' do
+    comment = comments(:public_comment_on_asset_by_user)
+    comment.update_columns(deleted_at: 61.days.ago, commentable_type: 'Update')
+
+    described_class.new.perform(users: false, assets: false)
+
+    expect(Comment.with_deleted.exists?(comment.id)).to be(false)
+  end
+
+  it 'does not touch the track of a purged comment' do
+    comment = comments(:public_comment_on_asset_by_user)
+    comment.update_columns(deleted_at: 61.days.ago)
+    track = comment.commentable
+
+    expect { described_class.new.perform(users: false, assets: false) }
+      .not_to(change { track.reload.updated_at })
+  end
+
   it 'leaves spam comments that were never soft-deleted alone' do
     comment = Comment.create!(commentable: assets(:valid_mp3), commenter: users(:arthur), body: 'old spam',
       is_spam: true, updated_at: 61.days.ago)
