@@ -42,6 +42,18 @@ RSpec.describe 'Admin perma-delete', type: :request do
       expect(Listen.with_deleted.where(id: listen.id)).to be_empty
     end
 
+    it 'purges the cover images of the user\'s playlists' do
+      playlist = playlists(:arthurs_playlist)
+      playlist.update!(cover_image: file_fixture_uploaded_file('blue_de_bresse.jpg', content_type: 'image/jpeg'))
+      blob = playlist.cover_image.blob
+      UserCommand.new(user).soft_delete_with_relations
+      user.update_columns(deleted_at: 61.days.ago)
+
+      expect { delete purge_admin_user_path(user.login) }
+        .to have_enqueued_job(ActiveStorage::PurgeJob).with(blob)
+      expect(ActiveStorage::Attachment.where(record_type: 'Playlist', record_id: playlist.id)).to be_empty
+    end
+
     it 'decrements counters for surviving tracks the deleted user listened to' do
       listener = users(:aaron)
       asset = assets(:valid_mp3)

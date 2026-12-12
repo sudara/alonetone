@@ -85,6 +85,10 @@ class UserCommand
       .where(assets: { user_id: user.id }).delete_all
     Asset.with_deleted.where(user_id: user.id).find_each { |asset| AssetCommand.new(asset).destroy_with_relations }
 
+    # delete_all below skips the attachment callbacks, so the covers would stay in storage
+    user.playlists.with_deleted.joins(:cover_image_attachment).each { |playlist| playlist.cover_image.purge_later }
+    # a comment restored along with someone else's track is live again and still counted
+    Comment.adjust_cached_comment_counts(comments_touching_user, -1)
     %w[tracks playlists comments_received comments_made].each do |user_relation|
       user.send(user_relation).with_deleted.delete_all
     end

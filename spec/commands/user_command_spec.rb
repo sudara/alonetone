@@ -16,5 +16,17 @@ RSpec.describe UserCommand do
         .to change { receiver.reload.comments_count }.by(1)
         .and change { asset.reload.comments_count }.by(1)
     end
+
+    it "decrements the receiver's count when a purged commenter still has a live comment" do
+      commenter = users(:arthur)
+      asset = assets(:valid_mp3)
+      receiver = asset.user
+      Comment.create!(commentable: asset, commenter: commenter, body: 'hi from arthur')
+      commenter.update_columns(deleted_at: 61.days.ago)
+
+      expect { commenter.destroy! }
+        .to change { receiver.reload.comments_count }.by(-1)
+        .and change { asset.reload.comments_count }.by(-1)
+    end
   end
 end
