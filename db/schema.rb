@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_111500) do
   create_table "account_requests", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "details"
@@ -624,6 +624,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_14_120000) do
     t.index ["current_login_ip", "deleted_at"], name: "index_users_on_current_login_ip_and_deleted_at"
     t.index ["deleted_at", "created_at"], name: "index_users_on_deleted_at_and_created_at"
     t.index ["deleted_at", "last_uploaded_at"], name: "index_users_on_deleted_at_and_last_uploaded_at"
+    t.index ["email"], name: "index_users_on_email"
+    t.index ["login"], name: "index_users_on_login", unique: true
     t.index ["updated_at"], name: "index_users_on_updated_at"
   end
 

@@ -404,5 +404,7 @@ end
 #  index_users_on_current_login_ip_and_deleted_at  (current_login_ip,deleted_at)
 #  index_users_on_deleted_at_and_created_at        (deleted_at,created_at)
 #  index_users_on_deleted_at_and_last_uploaded_at  (deleted_at,last_uploaded_at)
+#  index_users_on_email                            (email)
+#  index_users_on_login                            (login) UNIQUE
 #  index_users_on_updated_at                       (updated_at)
 #
