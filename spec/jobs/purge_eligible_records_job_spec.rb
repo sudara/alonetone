@@ -1,18 +1,18 @@
 require 'rails_helper'
 
 RSpec.describe PurgeEligibleRecordsJob do
-  it 'permanently destroys accounts soft-deleted more than 30 days ago' do
+  it 'permanently destroys accounts soft-deleted more than 60 days ago' do
     user = users(:arthur)
-    user.update_columns(deleted_at: 40.days.ago)
+    user.update_columns(deleted_at: 61.days.ago)
 
     described_class.new.perform
 
     expect(User.with_deleted.exists?(user.id)).to be(false)
   end
 
-  it 'leaves recently soft-deleted accounts alone' do
+  it 'leaves accounts soft-deleted less than 60 days ago alone' do
     user = users(:arthur)
-    user.update_columns(deleted_at: 5.days.ago)
+    user.update_columns(deleted_at: 59.days.ago)
 
     described_class.new.perform
 
@@ -28,16 +28,16 @@ RSpec.describe PurgeEligibleRecordsJob do
   end
 
   it 'can skip account purging for an asset-only run' do
-    user = users(:deleted_30_days_ago)
+    user = users(:deleted_long_ago)
 
     described_class.new.perform(users: false)
 
     expect(User.with_deleted.exists?(user.id)).to be(true)
   end
 
-  it 'permanently destroys soft-deleted comments older than 30 days' do
+  it 'permanently destroys comments soft-deleted more than 60 days ago' do
     comment = comments(:public_comment_on_asset_by_user)
-    comment.update_columns(deleted_at: 40.days.ago)
+    comment.update_columns(deleted_at: 61.days.ago)
 
     described_class.new.perform(users: false, assets: false)
 
@@ -46,16 +46,16 @@ RSpec.describe PurgeEligibleRecordsJob do
 
   it 'leaves spam comments that were never soft-deleted alone' do
     comment = Comment.create!(commentable: assets(:valid_mp3), commenter: users(:arthur), body: 'old spam',
-      is_spam: true, updated_at: 40.days.ago)
+      is_spam: true, updated_at: 61.days.ago)
 
     described_class.new.perform(users: false, assets: false)
 
     expect(Comment.with_deleted.exists?(comment.id)).to be(true)
   end
 
-  it 'leaves recently soft-deleted comments alone' do
+  it 'leaves comments soft-deleted less than 60 days ago alone' do
     deleted = comments(:public_comment_on_asset_by_user)
-    deleted.update_columns(deleted_at: 5.days.ago)
+    deleted.update_columns(deleted_at: 59.days.ago)
 
     described_class.new.perform(users: false, assets: false)
 
@@ -64,7 +64,7 @@ RSpec.describe PurgeEligibleRecordsJob do
 
   it 'can skip comment purging' do
     comment = comments(:public_comment_on_asset_by_user)
-    comment.update_columns(deleted_at: 40.days.ago)
+    comment.update_columns(deleted_at: 61.days.ago)
 
     described_class.new.perform(users: false, assets: false, comments: false)
 
@@ -72,10 +72,10 @@ RSpec.describe PurgeEligibleRecordsJob do
   end
 
   it 'can dry-run without deleting eligible records' do
-    user = users(:deleted_30_days_ago)
+    user = users(:deleted_long_ago)
     asset = assets(:spam_track)
     comment = comments(:public_comment_on_asset_by_user)
-    comment.update_columns(deleted_at: 40.days.ago)
+    comment.update_columns(deleted_at: 61.days.ago)
 
     described_class.new.perform(dry_run: true)
 
@@ -85,7 +85,7 @@ RSpec.describe PurgeEligibleRecordsJob do
   end
 
   it 'can limit the number of records purged per type' do
-    users(:arthur).update_columns(deleted_at: 40.days.ago)
+    users(:arthur).update_columns(deleted_at: 61.days.ago)
 
     expect do
       described_class.new.perform(assets: false, limit: 1)

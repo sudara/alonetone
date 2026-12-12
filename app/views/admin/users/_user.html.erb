@@ -43,12 +43,12 @@
     <% elsif user.is_spam? %>
       <%= button_to "Unspam", unspam_admin_user_path(id: user.login, row: true), method: :put, class: admin_btn(:success) %>
       <%= button_to "Delete", delete_admin_user_path(id: user.login, row: true), method: :put, class: admin_btn(:neutral),
-            form: { data: { turbo_confirm: "Delete #{user.name} and all their tracks, playlists, and comments? They can be restored for 30 days." } } %>
+            form: { data: { turbo_confirm: "Delete #{user.name} and all their tracks, playlists, and comments? They can be restored for 60 days." } } %>
     <% else %>
       <%= button_to "Spam", spam_admin_user_path(id: user.login, row: true), method: :put, class: admin_btn(:neutral),
             form: { data: { turbo_confirm: "Mark #{user.name} as spam? This also hides their account and content from the site." } } %>
       <%= button_to "Delete", delete_admin_user_path(id: user.login, row: true), method: :put, class: admin_btn(:neutral),
-            form: { data: { turbo_confirm: "Delete #{user.name} and all their tracks, playlists, and comments? They can be restored for 30 days." } } %>
+            form: { data: { turbo_confirm: "Delete #{user.name} and all their tracks, playlists, and comments? They can be restored for 60 days." } } %>
       <%# the index precomputes one grouped count for the page; lone-row renders fall back to a query %>
       <% same_ip_count = @same_ip_counts ? @same_ip_counts.fetch(user.current_login_ip, 1) - 1 : User.with_same_ip_as(user).count %>
       <% if user.current_login_ip.present? && same_ip_count.positive? %>

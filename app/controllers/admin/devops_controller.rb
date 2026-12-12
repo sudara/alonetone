@@ -17,7 +17,7 @@ module Admin
 
     def purge
       PurgeEligibleRecordsJob.perform_later
-      flash[:ok] = 'Queued a purge of all records soft-deleted more than 30 days ago.'
+      flash[:ok] = 'Queued a purge of all records soft-deleted more than 60 days ago.'
       redirect_to admin_devops_path, status: :see_other
     end
   end

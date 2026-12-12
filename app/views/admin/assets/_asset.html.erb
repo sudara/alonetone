@@ -47,7 +47,7 @@
         <%= button_to "Spam", spam_admin_asset_path(id: asset.id, row: true), method: :put, class: admin_btn(:neutral),
               form: { data: { turbo_confirm: "Mark \"#{asset.title}\" as spam? This also hides it from the site." } } %>
         <%= button_to "Delete", delete_admin_asset_path(id: asset.id, row: true), method: :put, class: admin_btn(:neutral),
-              form: { data: { turbo_confirm: "Delete \"#{asset.title}\"? It can be restored for 30 days." } } %>
+              form: { data: { turbo_confirm: "Delete \"#{asset.title}\"? It can be restored for 60 days." } } %>
       <% end %>
     </div>
   <% end %>

@@ -37,7 +37,7 @@ class Comment < ActiveRecord::Base
     includes(commenter: [:profile, { avatar_image_attachment: :blob }])
   end
 
-  def self.destroy_deleted_older_than_30_days(limit: nil, dry_run: false)
+  def self.purge_destroyable(limit: nil, dry_run: false)
     scope = destroyable
     scope = scope.limit(limit) if limit
     return scope.count if dry_run

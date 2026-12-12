@@ -149,7 +149,7 @@ deleted_yesterday:
   updated_at: <%= 1.day.ago %>
   deleted_at: <%= 1.hour.ago %>
 
-deleted_30_days_ago:
+deleted_long_ago:
   login: deleted30
   display_name: Deleted Long Ago
   email: deleted30@example.com
@@ -157,6 +157,6 @@ deleted_30_days_ago:
   playlists_count: 0
   assets_count: 0
   crypted_password: <%= scrypt('test' + salt) %>
-  created_at: <%= 41.days.ago %>
-  updated_at: <%= 41.days.ago %>
-  deleted_at: <%= 35.days.ago %>
+  created_at: <%= 71.days.ago %>
+  updated_at: <%= 71.days.ago %>
+  deleted_at: <%= 65.days.ago %>

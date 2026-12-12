@@ -63,7 +63,7 @@ module Admin
         @user.destroy
         flash[:ok] = "#{name} has been permanently deleted."
       else
-        flash[:alert] = 'Only accounts soft-deleted more than 30 days ago can be permanently deleted.'
+        flash[:alert] = 'Only accounts soft-deleted more than 60 days ago can be permanently deleted.'
       end
       redirect_to admin_users_path(filter_by: :deleted), status: :see_other
     end

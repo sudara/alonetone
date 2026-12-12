@@ -6,15 +6,15 @@ RSpec.describe 'Admin perma-delete', type: :request do
   describe 'purging a user' do
     let(:user) { users(:arthur) }
 
-    it 'hard-deletes a user soft-deleted more than 30 days ago' do
-      user.update_columns(deleted_at: 40.days.ago)
+    it 'hard-deletes a user soft-deleted more than 60 days ago' do
+      user.update_columns(deleted_at: 61.days.ago)
       expect do
         delete purge_admin_user_path(user.login)
       end.to change { User.with_deleted.exists?(user.id) }.from(true).to(false)
     end
 
-    it 'refuses to purge a user soft-deleted less than 30 days ago' do
-      user.update_columns(deleted_at: 5.days.ago)
+    it 'refuses to purge a user soft-deleted less than 60 days ago' do
+      user.update_columns(deleted_at: 59.days.ago)
       delete purge_admin_user_path(user.login)
       expect(User.with_deleted.exists?(user.id)).to be(true)
     end
@@ -26,7 +26,7 @@ RSpec.describe 'Admin perma-delete', type: :request do
 
     it 'cascades to the user\'s tracks when purged' do
       asset_id = assets(:valid_arthur_mp3).id
-      user.update_columns(deleted_at: 40.days.ago)
+      user.update_columns(deleted_at: 61.days.ago)
       delete purge_admin_user_path(user.login)
       expect(Asset.with_deleted.exists?(asset_id)).to be(false)
     end
@@ -35,7 +35,7 @@ RSpec.describe 'Admin perma-delete', type: :request do
       asset = assets(:valid_arthur_mp3)
       listen = asset.listens.create!(track_owner: user)
       UserCommand.new(user).soft_delete_with_relations
-      user.update_columns(deleted_at: 40.days.ago)
+      user.update_columns(deleted_at: 61.days.ago)
       delete purge_admin_user_path(user.login)
       expect(User.with_deleted.exists?(user.id)).to be(false)
       expect(Asset.with_deleted.exists?(asset.id)).to be(false)
@@ -50,7 +50,7 @@ RSpec.describe 'Admin perma-delete', type: :request do
       asset_listens_count = asset.reload.listens_count
       owner_listens_count = owner.reload.listens_count
 
-      listener.update_columns(deleted_at: 40.days.ago)
+      listener.update_columns(deleted_at: 61.days.ago)
       delete purge_admin_user_path(listener.login)
 
       expect(asset.reload.listens_count).to eq(asset_listens_count - 3)
@@ -64,7 +64,7 @@ RSpec.describe 'Admin perma-delete', type: :request do
       listen.update_columns(track_owner_id: nil)
       surviving_asset_count = surviving_track.reload.listens_count
 
-      deleted_user.update_columns(deleted_at: 40.days.ago)
+      deleted_user.update_columns(deleted_at: 61.days.ago)
       delete purge_admin_user_path(deleted_user.login)
 
       expect(Listen.with_deleted.exists?(listen.id)).to be(false)
@@ -73,7 +73,7 @@ RSpec.describe 'Admin perma-delete', type: :request do
 
     it 'purges a user who has a patron record' do
       Patron.create!(user: user)
-      user.update_columns(deleted_at: 40.days.ago)
+      user.update_columns(deleted_at: 61.days.ago)
       delete purge_admin_user_path(user.login)
       expect(User.with_deleted.exists?(user.id)).to be(false)
     end
@@ -82,15 +82,15 @@ RSpec.describe 'Admin perma-delete', type: :request do
   describe 'purging an asset' do
     let(:asset) { assets(:valid_arthur_mp3) }
 
-    it 'hard-deletes an asset soft-deleted more than 30 days ago' do
-      asset.update_columns(deleted_at: 40.days.ago)
+    it 'hard-deletes an asset soft-deleted more than 60 days ago' do
+      asset.update_columns(deleted_at: 61.days.ago)
       expect do
         delete purge_admin_asset_path(asset.id)
       end.to change { Asset.with_deleted.exists?(asset.id) }.from(true).to(false)
     end
 
-    it 'refuses to purge an asset soft-deleted less than 30 days ago' do
-      asset.update_columns(deleted_at: 5.days.ago)
+    it 'refuses to purge an asset soft-deleted less than 60 days ago' do
+      asset.update_columns(deleted_at: 59.days.ago)
       delete purge_admin_asset_path(asset.id)
       expect(Asset.with_deleted.exists?(asset.id)).to be(true)
     end
@@ -103,7 +103,7 @@ RSpec.describe 'Admin perma-delete', type: :request do
     it 'cascades to listens and tolerates a missing audio feature' do
       listen = asset.listens.create!(track_owner: asset.user)
       asset.audio_feature&.destroy
-      asset.update_columns(deleted_at: 40.days.ago)
+      asset.update_columns(deleted_at: 61.days.ago)
       delete purge_admin_asset_path(asset.id)
       expect(Asset.with_deleted.exists?(asset.id)).to be(false)
       expect(Listen.where(id: listen.id)).to be_empty
@@ -114,7 +114,7 @@ RSpec.describe 'Admin perma-delete', type: :request do
       3.times { asset.listens.create!(track_owner: owner) }
       owner_listens_count = owner.reload.listens_count
 
-      asset.update_columns(deleted_at: 40.days.ago)
+      asset.update_columns(deleted_at: 61.days.ago)
       delete purge_admin_asset_path(asset.id)
 
       expect(owner.reload.listens_count).to eq(owner_listens_count - 3)
@@ -125,7 +125,7 @@ RSpec.describe 'Admin perma-delete', type: :request do
     it 'forbids non-moderators from purging' do
       create_user_session(users(:arthur))
       victim = users(:aaron)
-      victim.update_columns(deleted_at: 40.days.ago)
+      victim.update_columns(deleted_at: 61.days.ago)
       delete purge_admin_user_path(victim.login)
       expect(User.with_deleted.exists?(victim.id)).to be(true)
     end
@@ -133,7 +133,7 @@ RSpec.describe 'Admin perma-delete', type: :request do
     it 'forbids non-admin moderators from purging (hard delete is admin-only)' do
       create_user_session(users(:sandbags))
       victim = users(:aaron)
-      victim.update_columns(deleted_at: 40.days.ago)
+      victim.update_columns(deleted_at: 61.days.ago)
       delete purge_admin_user_path(victim.login)
       expect(User.with_deleted.exists?(victim.id)).to be(true)
     end

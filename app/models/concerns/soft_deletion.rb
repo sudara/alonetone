@@ -2,7 +2,7 @@ module SoftDeletion
   extend ActiveSupport::Concern
 
   # how long a record stays soft-deleted before it may be permanently destroyed
-  GRACE_PERIOD = 30.days
+  GRACE_PERIOD = 60.days
 
   included do
     default_scope { where(deleted_at: nil) }

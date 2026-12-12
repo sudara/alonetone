@@ -113,14 +113,14 @@ Asset.random_order.limit(45).each_with_index do |asset, i|
 end
 Comment.order(Arel.sql('RAND()')).limit(50).each { |comment| comment.update_column(:is_spam, true) }
 
-puts "Soft-deleted records (a chunk older than 30 days, so they're perma-deletable)..."
+puts "Soft-deleted records (a chunk older than 60 days, so they're perma-deletable)..."
 moddable_users.where(is_spam: false).random_order.limit(40).each_with_index do |user, i|
   UserCommand.new(user).soft_delete_with_relations
-  user.update_column(:deleted_at, rand(35..120).days.ago) if i < 15
+  user.update_column(:deleted_at, rand(65..120).days.ago) if i < 15
 end
 Asset.where(is_spam: false).random_order.limit(40).each_with_index do |asset, i|
   AssetCommand.new(asset).soft_delete_with_relations
-  asset.update_column(:deleted_at, rand(35..120).days.ago) if i < 15
+  asset.update_column(:deleted_at, rand(65..120).days.ago) if i < 15
 end
 
 puts "Clustered + bot-like listens (IPs that love to listen)..."

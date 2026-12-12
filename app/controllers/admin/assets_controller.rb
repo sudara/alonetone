@@ -49,7 +49,7 @@ module Admin
         AssetCommand.new(@asset).destroy_with_relations
         flash[:ok] = "\"#{title}\" has been permanently deleted."
       else
-        flash[:alert] = 'Only tracks soft-deleted more than 30 days ago can be permanently deleted.'
+        flash[:alert] = 'Only tracks soft-deleted more than 60 days ago can be permanently deleted.'
       end
       redirect_to admin_assets_path(filter_by: :deleted), status: :see_other
     end

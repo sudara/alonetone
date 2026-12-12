@@ -1,21 +1,16 @@
 require "rails_helper"
 
 RSpec.describe User, type: :model do
-  context '.destroy_deleted_older_than_30_days' do
-    it 'should really destroy users deleted more than 30 days ago' do
-      expect { User.destroy_deleted_older_than_30_days }
+  context '.purge_destroyable' do
+    it 'should really destroy users deleted more than 60 days ago' do
+      expect { User.purge_destroyable }
         .to change { User.with_deleted.count }.by(-1)
     end
 
-    it 'should not destroy a user deleted within last 30 days' do
-      expect(users(:deleted_yesterday)).to be_valid
-      User.destroy_deleted_older_than_30_days
+    it 'should not destroy a user deleted within last 60 days' do
+      users(:deleted_yesterday).update_columns(deleted_at: 59.days.ago)
+      User.purge_destroyable
       expect(User.with_deleted.where(login: 'deleted_yesterday').first).to be_present
-    end
-
-    it 'keeps the old cron-facing method name as an alias' do
-      expect(User.destroy_deleted_accounts_older_than_30_days(dry_run: true))
-        .to eq(User.destroy_deleted_older_than_30_days(dry_run: true))
     end
   end
 

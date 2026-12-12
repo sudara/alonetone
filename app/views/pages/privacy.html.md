@@ -26,6 +26,6 @@ We do not sell any information (or anything at all) to a third party.
 
 You are in full control, can see, view, modify all data you store with us. You can delete everything on your account individually as well as piece by piece.
 
-When a track or a whole account is deleted, it is immediately removed from public view, but is still technically stored for 30 days, to enable recovery and in cases of abuse.
+When a track or a whole account is deleted, it is immediately removed from public view, but is still technically stored for 60 days, to enable recovery and in cases of abuse.
 
 If you need a hand, email support@alonetone.com.

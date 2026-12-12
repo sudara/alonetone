@@ -217,7 +217,7 @@ class Asset < ApplicationRecord
     Storage::Location.new(audio_file, signed: true)
   end
 
-  def self.destroy_deleted_older_than_30_days(limit: nil, dry_run: false)
+  def self.purge_destroyable(limit: nil, dry_run: false)
     scope = Asset.destroyable
     scope = scope.limit(limit) if limit
     return scope.count if dry_run
@@ -228,10 +228,6 @@ class Asset < ApplicationRecord
       destroyed += 1
     end
     destroyed
-  end
-
-  def self.destroy_deleted_accounts_older_than_30_days(**options)
-    destroy_deleted_older_than_30_days(**options)
   end
 
   def self.filter_by(filter)
