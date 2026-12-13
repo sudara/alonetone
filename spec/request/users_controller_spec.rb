@@ -807,6 +807,15 @@ RSpec.describe UsersController, type: :request do
     end
   end
 
+  it "does not let a user toggle a setting on another user's account" do
+    other = users(:arthur)
+    create_user_session(users(:jamie_kiesl))
+
+    expect {
+      put toggle_setting_user_path(other), params: { setting: 'block_guest_comments' }
+    }.not_to(change { other.settings.reload.block_guest_comments? })
+  end
+
   context "PUT toggle_setting" do
     let(:user) { users(:sudara) }
 

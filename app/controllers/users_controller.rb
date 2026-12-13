@@ -202,7 +202,7 @@ class UsersController < ApplicationController
   end
 
   def dangerous_action?
-    %w[destroy update edit create].include? action_name
+    %w[destroy update edit create toggle_setting].include? action_name
   end
 
   def change_user_to(user)
