@@ -685,12 +685,125 @@ RSpec.describe UsersController, type: :request do
       }.to change(User, :count).by(-1)
 
       expect(response).to redirect_to(root_url)
+      expect(ActionMailer::Base.deliveries).to be_empty
       expect(user.reload.deleted_at).to be_present
       expect(user.assets.count).to eq(0)
       expect(user.tracks.count).to eq(0)
       expect(user.listens.count).to eq(0)
       expect(user.playlists.count).to eq(0)
       expect(user.comments_received.count).to eq(0)
+    end
+
+    it "does not let another user delete the account, even with that account's password" do
+      create_user_session(users(:jamie_kiesl))
+
+      expect {
+        delete user_path(users(:arthur).login), params: { login: users(:arthur).login, password: 'test' }
+      }.not_to change(User, :count)
+    end
+
+    it "does not let a guest delete the account" do
+      expect {
+        delete user_path(users(:arthur).login), params: { login: users(:arthur).login, password: 'test' }
+      }.not_to change(User, :count)
+    end
+
+    it "does not show the delete box or the current password field when an admin edits another account" do
+      create_user_session(users(:sudara))
+
+      get edit_user_path(users(:arthur).login)
+
+      expect(response.body).to include('Change your password')
+      expect(response.body).not_to include('Delete your account')
+      expect(response.body).not_to include('name="user[current_password]"')
+    end
+
+    context "when a user deletes their own account" do
+      let(:user) { users(:arthur) }
+
+      before { create_user_session(user) }
+
+      it "shows the delete box with a password field on the profile edit page" do
+        get edit_user_path(user.login)
+
+        expect(response.body).to include('Delete your account')
+        expect(response.body).to include('name="password"')
+      end
+
+      it "keeps the account when the password is missing" do
+        expect {
+          delete user_path(user.login), params: { login: user.login }
+        }.not_to change(User, :count)
+
+        expect(ActionMailer::Base.deliveries).to be_empty
+      end
+
+      it "keeps the account when the password is wrong" do
+        expect {
+          delete user_path(user.login), params: { login: user.login, password: 'not the password' }
+        }.not_to change(User, :count)
+
+        expect(response).to redirect_to(edit_user_path(user))
+        expect(flash[:error]).to be_present
+        expect(ActionMailer::Base.deliveries).to be_empty
+      end
+
+      it "soft-deletes the account and its tracks when the password is right" do
+        expect {
+          delete user_path(user.login), params: { login: user.login, password: 'test' }
+        }.to change(User, :count).by(-1)
+
+        expect(User.with_deleted.find(user.id).deleted_at).to be_present
+        expect(Asset.where(user_id: user.id).count).to eq(0)
+        expect(Asset.with_deleted.where(user_id: user.id).count).to be > 0
+      end
+
+      it "logs the user out" do
+        delete user_path(user.login), params: { login: user.login, password: 'test' }
+        expect(response).to redirect_to(login_path)
+
+        get new_user_track_path(users(:sudara).login)
+        expect(response).to redirect_to(login_path)
+      end
+
+      it "ends the logins on the user's other devices, so a restore does not bring them back" do
+        expect {
+          delete user_path(user.login), params: { login: user.login, password: 'test' }
+        }.to(change { User.with_deleted.find(user.id).persistence_token })
+      end
+
+      it "emails the user that they have 30 days to ask for a restore" do
+        delete user_path(user.login), params: { login: user.login, password: 'test' }
+
+        mail = ActionMailer::Base.deliveries.last
+        expect(mail.to).to eq([user.email])
+        expect(mail.body.to_s).to include('30 days')
+        expect(mail.body.to_s).to include('support@alonetone.com')
+      end
+    end
+
+    context "when an admin tries to delete their own account" do
+      let(:admin) { users(:sudara) }
+
+      before { create_user_session(admin) }
+
+      it "does not show the delete box on the profile edit page" do
+        get edit_user_path(admin.login)
+
+        expect(response.body).to include('Change your password')
+        expect(response.body).not_to include('Delete your account')
+      end
+
+      it "keeps the account, even with the right password" do
+        expect {
+          delete user_path(admin.login), params: { login: admin.login, password: 'test' }
+        }.not_to change(User, :count)
+
+        expect(response).to redirect_to(edit_user_path(admin))
+        expect(flash[:error]).to be_present
+        expect(admin.reload.deleted_at).to be_nil
+        expect(ActionMailer::Base.deliveries).to be_empty
+      end
     end
   end
 

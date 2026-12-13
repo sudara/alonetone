@@ -125,10 +125,6 @@ class ApplicationController < ActionController::Base
     admin? || (!%w[destroy admin edit update].include?(action_name) && (params[:login].nil? || params[:login] == record.login))
   end
 
-  def admin_or_owner_with_delete(record = current_user)
-    admin? || (params[:login].nil? || params[:login] == record.login)
-  end
-
   def current_user?(user)
     current_user.id.to_s == user.id.to_s
   end

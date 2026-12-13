@@ -49,6 +49,12 @@ RSpec.describe Admin::UsersController, type: :request do
       expect(user.reload.deleted_at).to be_present
     end
 
+    it "should not email the user" do
+      akismet_stub_submit_spam
+      put spam_admin_user_path(user.login)
+      expect(ActionMailer::Base.deliveries).to be_empty
+    end
+
     it "should update RAKISMET with updated information about user" do
       expect(Rakismet).to receive(:akismet_call)
       put spam_admin_user_path(user.login)
@@ -164,6 +170,11 @@ RSpec.describe Admin::UsersController, type: :request do
       put delete_admin_user_path(users(:arthur))
       users(:arthur).reload
       expect(users(:arthur).deleted_at).not_to be_nil
+    end
+
+    it "does not email the user" do
+      put delete_admin_user_path(users(:arthur))
+      expect(ActionMailer::Base.deliveries).to be_empty
     end
 
     it "soft deletes all associated records" do

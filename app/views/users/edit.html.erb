@@ -55,27 +55,21 @@
     <% end %>
   </div>
 
-  <% if false %>
+  <% if current_user?(@user) && !@user.admin? %>
   <div class="edit_profile_delete_your_account box">
     <div class="danger_tag">DANGER! DANGER!</div>
       <h2>Delete your account</h2>
       <p>
-        This will delete all your tracks, your comments, your listening history and you will be logged out!
+        This will delete all your tracks, your playlists, your comments, your listening history and you will be logged out!
+        We'll email you, and you have 30 days to ask us to bring it all back.
       </p>
-    <div>
-      <div class="delete_column">
-        Delete Account?
-        <a href="#">Delete</a>
-      </div>
-      <div class="sure_column">
-        <div>Are you sure?</div>
-        <a href="#">Yes</a>
-        <a href="#">No</a>
-      </div>
-      <div class="ok_column">
-        OK
-      </div>
-    </div>
+      <%= form_with url: user_path(@user), method: :delete, data: { turbo_confirm: "Delete your account and everything in it?" } do |f| %>
+        <%= f.hidden_field :login, value: @user.login %>
+        <div>
+          <%= f.password_field :password, placeholder: "Your password", autocomplete: 'current-password', required: true %>
+          <%= f.submit "Delete my account" %>
+        </div>
+      <% end %>
   </div>
   <% end %>
 </div>

@@ -98,19 +98,11 @@ class UsersController < ApplicationController
 
   def destroy
     redirect_to(root_path) && (return false) if params[:user_id] || !params[:login] # bug of doom
-    if admin_or_owner_with_delete
-      flash[:ok] = "The alonetone account #{@user.login} has been permanently deleted."
+    return delete_own_account if current_user?(@user)
 
-      UserCommand.new(@user).soft_delete_with_relations
-
-      if moderator?
-        redirect_to root_path
-      else
-        redirect_to logout_path
-      end
-    else
-      redirect_to root_path
-    end
+    flash[:ok] = "The alonetone account #{@user.login} has been permanently deleted."
+    UserCommand.new(@user).soft_delete_with_relations
+    redirect_to root_path
   end
 
   def sudo
@@ -184,6 +176,25 @@ class UsersController < ApplicationController
 
     @user.errors.add(:current_password, "is not right")
     false
+  end
+
+  def delete_own_account
+    return refuse_delete("An admin account can't be deleted.") if @user.admin?
+    return refuse_delete("That password isn't right, so your account is still here.") unless @user.valid_password?(params[:password])
+
+    # a restore must not bring back the logins on the user's other devices
+    @user.reset_persistence_token!
+    UserCommand.new(@user).soft_delete_with_relations
+    session[:sudo] = nil
+    current_user_session.destroy
+    UserNotification.account_deleted(@user).deliver_now
+    redirect_to login_path, status: :see_other,
+      notice: "Your account is deleted. Changed your mind? Email support@alonetone.com within 30 days."
+  end
+
+  def refuse_delete(message)
+    flash[:error] = message
+    redirect_to edit_user_path(@user), status: :see_other
   end
 
   def authorized?

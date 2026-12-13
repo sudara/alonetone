@@ -16,6 +16,12 @@ class UserNotification < ApplicationMailer
     mail to: user.email, subject: "[#{hostname}] Your account has been activated!"
   end
 
+  # The user gets 30 days; the purge waits 60, so a late request or a problem can still be fixed
+  def account_deleted(user)
+    @user = user
+    mail to: user.email, subject: "[#{hostname}] Your account is deleted"
+  end
+
   protected
 
   def set_activation_url
