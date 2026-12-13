@@ -4,7 +4,7 @@
 <%= render partial: 'shared/back_to_artist' %>
   <%= render partial: 'bio' %>
   <div class="edit_profile_change_your_password box">
-    <%= render partial: 'shared/errors', locals: { errors: @user.errors } if @user.errors.key?('password') %>
+    <%= render partial: 'shared/errors', locals: { errors: @user.errors } if @user.errors.key?('password') || @user.errors.key?('current_password') %>
 
     <div class="warning_tag">Warning</div>
     <div class="row">
@@ -12,6 +12,11 @@
         <h2>Change your password</h2>
         <p>
         </p>
+        <% if current_user?(@user) %>
+          <div>
+            <%= f.password_field :current_password, placeholder: "Current Password", autocomplete: 'current-password' %>
+          </div>
+        <% end %>
         <div>
           <%= f.password_field :password, placeholder: "New Password", autocomplete: 'new-password'  %>
         </div>

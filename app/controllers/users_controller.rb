@@ -64,7 +64,7 @@ class UsersController < ApplicationController
   end
 
   def update
-    if @user.update(user_params)
+    if current_password_confirmed? && @user.update(user_params)
       flush_asset_cache if user_params.include?(:login) || user_params.include?(:avatar_image)
       redirect_to edit_user_path(@user), ok: "Sweet, updated", status: 303
     else
@@ -175,6 +175,15 @@ class UsersController < ApplicationController
       @listens = @listens.published
       @playlists = @playlists.only_public
     end
+  end
+
+  # An admin who edits another account doesn't know its password
+  def current_password_confirmed?
+    return true unless current_user?(@user) && (user_params.key?(:password) || user_params.key?(:email))
+    return true if @user.valid_password?(params[:user][:current_password])
+
+    @user.errors.add(:current_password, "is not right")
+    false
   end
 
   def authorized?

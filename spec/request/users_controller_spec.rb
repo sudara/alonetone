@@ -411,6 +411,84 @@ RSpec.describe UsersController, type: :request do
       expect(user.profile.reload.bio).to eq('a little more about me')
     end
 
+    context "changing the password" do
+      let(:user) { users(:arthur) }
+      let(:new_password) { { password: 'a-new-password-123', password_confirmation: 'a-new-password-123' } }
+
+      it "shows a current password field to the owner" do
+        create_user_session(user)
+
+        get edit_user_path(user.login)
+
+        expect(response.body).to include('name="user[current_password]"')
+      end
+
+      it "keeps the old password when the current password is missing" do
+        create_user_session(user)
+
+        patch user_path(user.login), params: { user: new_password }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('Current password is not right')
+        expect(user.reload.valid_password?('test')).to be(true)
+      end
+
+      it "keeps the old password when the current password is wrong" do
+        create_user_session(user)
+
+        patch user_path(user.login), params: { user: new_password.merge(current_password: 'a guess') }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(user.reload.valid_password?('test')).to be(true)
+      end
+
+      it "keeps the old password when the new one is only spaces and the current password is missing" do
+        create_user_session(user)
+
+        patch user_path(user.login), params: { user: { password: ' ' * 8, password_confirmation: ' ' * 8 } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(user.reload.valid_password?('test')).to be(true)
+      end
+
+      it "changes the password when the current password is right" do
+        create_user_session(user)
+
+        patch user_path(user.login), params: { user: new_password.merge(current_password: 'test') }
+
+        expect(response).to redirect_to(edit_user_path(user))
+        expect(user.reload.valid_password?('a-new-password-123')).to be(true)
+      end
+
+      it "keeps the old email when the current password is missing, so a password reset can't go around the check" do
+        create_user_session(user)
+
+        expect {
+          patch user_path(user.login), params: { user: { email: 'someone-else@example.com' } }
+        }.not_to(change { user.reload.email })
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "changes the email when the current password is right" do
+        create_user_session(user)
+
+        patch user_path(user.login), params: { user: { email: 'arthur-new@example.com', current_password: 'test' } }
+
+        expect(response).to redirect_to(edit_user_path(user))
+        expect(user.reload.email).to eq('arthur-new@example.com')
+      end
+
+      it "lets an admin set another user's password without the current one" do
+        create_user_session(users(:sudara))
+
+        patch user_path(user.login), params: { user: new_password }
+
+        expect(response).to redirect_to(edit_user_path(user))
+        expect(user.reload.valid_password?('a-new-password-123')).to be(true)
+      end
+    end
+
     it "lets a user upload a new photo" do
       user = users(:arthur)
       create_user_session(user)
