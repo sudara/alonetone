@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **⚠️ This repo is public (github.com/sudara/alonetone).** This file is committed and world-readable. Do not add secrets, private URLs, internal-only hostnames, customer data, unpublished security details, or anything else that shouldn't live on the open internet. Treat it like a README.
+> **⚠️ This repo is public (github.com/sudara/alonetone).** This file is committed and world-readable. Do not add secrets, private URLs, internal-only hostnames, customer data, unpublished security details, production information (servers, hosts, paths, server config, tuning, logs, accounts), or anything else that shouldn't live on the open internet. Treat it like a README. Private and production notes go in `CLAUDE.local.md`, which is not committed.
 
 ## Stack
 
@@ -86,6 +86,10 @@ alonetone is 15 years old and has survived 7 major Rails upgrades. Some tables (
 - **Gemfile comments exist for one reason only: explaining a real version pin.** A real pin is something that actually blocks an upgrade: `= x.y.z`, `~> x.y.z`, `< x.y.z`, or a tight range. Those MUST have a comment on the line above explaining *why* (upstream bug, incompatibility, waiting on a PR, etc.). A bare `>=` floor is NOT a pin — bundler won't downgrade past what's already locked, so it constrains nothing and should not be commented (just drop it). Conversely, do not add commentary to non-pinned gem lines — no rationale for adding a gem, no migration notes, no "what this is for." Keep the Gemfile lean.
 
 
+## User-facing text
+
+Sudara writes all user-facing text: page copy, labels, buttons, placeholders, confirm dialogs, flash and error messages, and emails. Don't write it or reword it yourself. Ask for the exact words before you commit, and list every new or changed string in your report.
+
 ## Answering style
 
 Lead with the direct answer to what was asked — a single sentence or number, not preamble. Detail, breakdown, and caveats come *after* the clear answer, never before it. If the user asked "how much?", the first line is the number.
@@ -102,10 +106,4 @@ Lead with the direct answer to what was asked — a single sentence or number, n
 
 This repo runs one site (alonetone.com) — it is open-source as an educational example, **not** a white-label solution. Don't add generalization or configurability for hypothetical reuse.
 
-**How deploys actually happen.** There is no Capistrano / Kamal / `deploy.rb`. The deploy is a bash script at the repo root: `./deploy` (with `--force-bundle` to force `bundle install` + a full Puma restart). It ssh's to the `alonetone` host, fast-forwards to `origin/main` under `/data/alonetone`, conditionally runs `bundle install` / `yarn install` / `db:migrate` / `assets:precompile` based on what changed, phased-restarts Puma (full restart if Puma or Ruby version moved), bounces Sidekiq, and pings Bugsnag's build endpoint with the new revision. Post-deploy hooks (release markers for Bugsnag/New Relic/etc.) live in the local `curl` block at the bottom of the script — mirror the Bugsnag block when adding another.
-
-## Database tuning (Percona 8.0 on prod)
-
-Production runs Percona Server 8.0 on Ubuntu with a custom tuning file at `/etc/mysql/mysql.conf.d/zz-tuning.cnf` (loads last so its values win). It overrides the otherwise-stock defaults with: `innodb_buffer_pool_size = 2G`, `innodb_redo_log_capacity = 512M`, slow query log on at `long_query_time = 1.0` writing to `/var/log/mysql/slow.log`, and `tmp_table_size = max_heap_table_size = 64M`. Budget ~4 GB RSS for mysqld with these settings.
-
-**Revisit when moving servers.** The buffer pool sizing assumes ~15 GB RAM shared with Rails/Sidekiq/Redis/Docker-Postgres. On a smaller box, scale `innodb_buffer_pool_size` down (rough rule: ~1 GB on a shared 4 GB host, ~2 GB on a shared 8 GB host) and re-check `max_connections` against the new Puma/Sidekiq pool math.
+Deploys go through the `./deploy` script at the repo root.
