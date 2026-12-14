@@ -3,18 +3,14 @@ require 'rails_helper'
 RSpec.describe ForumTopics do
   let(:json) do
     {
-      'users' => [
-        { 'id' => 1, 'username' => 'sudara' },
-        { 'id' => 2, 'username' => 'marieh' }
-      ],
       'topic_list' => {
         'topics' => [
           { 'id' => 99, 'slug' => 'rules', 'title' => 'Rules', 'pinned' => true,
-            'posters' => [{ 'user_id' => 1, 'description' => 'Original Poster' }] },
+            'last_poster_username' => 'sudara', 'last_posted_at' => '2026-01-01T00:00:00.000Z' },
           { 'id' => 8, 'slug' => 'welcome', 'title' => 'Welcome to the forum', 'pinned' => false,
-            'posters' => [{ 'user_id' => 1, 'description' => 'Original Poster, Most Recent Poster' }] },
+            'last_poster_username' => 'sudara', 'last_posted_at' => '2026-12-01T10:00:00.000Z' },
           { 'id' => 12, 'slug' => 'first-track', 'title' => 'Share your first track', 'pinned' => false,
-            'posters' => [{ 'user_id' => 2, 'description' => 'Original Poster' }] }
+            'last_poster_username' => 'marieh', 'last_posted_at' => '2026-12-14T20:49:28.936Z' }
         ]
       }
     }
@@ -35,27 +31,23 @@ RSpec.describe ForumTopics do
       expect(topic.url).to eq('https://forum.alonetone.com/t/welcome/8')
     end
 
-    it 'resolves the original poster to author and profile url' do
+    it 'uses the last poster as the author' do
       topic = described_class.parse(json, 10).last
-      expect(topic.author).to eq('marieh')
-      expect(topic.author_url).to eq('https://forum.alonetone.com/u/marieh')
+      expect(topic.last_poster).to eq('marieh')
+      expect(topic.last_poster_url).to eq('https://forum.alonetone.com/u/marieh')
     end
 
-    it 'leaves author nil when the poster is unknown' do
-      json['topic_list']['topics'][1]['posters'] = []
+    it 'parses the time of the last post' do
+      topic = described_class.parse(json, 10).last
+      expect(topic.last_posted_at).to eq(Time.utc(2026, 12, 14, 20, 49, 28.936r))
+    end
+
+    it 'leaves the last poster and time nil when the forum leaves them out' do
+      json['topic_list']['topics'][1].except!('last_poster_username', 'last_posted_at')
       topic = described_class.parse(json, 10).first
-      expect(topic.author).to be_nil
-      expect(topic.author_url).to be_nil
-    end
-
-    it 'falls back to the first poster when none is flagged as the original' do
-      json['topic_list']['topics'][1]['posters'] = [{ 'user_id' => 2, 'description' => 'Most Recent Poster' }]
-      expect(described_class.parse(json, 10).first.author).to eq('marieh')
-    end
-
-    it 'leaves author nil when the poster references an unknown user' do
-      json['topic_list']['topics'][1]['posters'] = [{ 'user_id' => 999, 'description' => 'Original Poster' }]
-      expect(described_class.parse(json, 10).first.author).to be_nil
+      expect(topic.last_poster).to be_nil
+      expect(topic.last_poster_url).to be_nil
+      expect(topic.last_posted_at).to be_nil
     end
 
     it 'returns an empty array when topic_list is missing' do

@@ -16,16 +16,16 @@
         </i>
     </a>
     <h3>Latest forum topics</h3>
-    <ul>
+    <ul data-controller="forum-topics">
       <% topics = ForumTopics.latest %>
       <% if topics.any? %>
         <% topics.each do |topic| %>
-          <li>
+          <%= tag.li data: { forum_topics_target: "topic", last_posted_at: topic.last_posted_at&.iso8601(3) } do %>
             <%= link_to topic.title, topic.url, target: "_blank", rel: "noopener" %>
-            <% if topic.author %>
-              <div>by <%= link_to topic.author, topic.author_url, target: "_blank", rel: "noopener" %></div>
+            <% if topic.last_poster %>
+              <div>last post by <%= link_to topic.last_poster, topic.last_poster_url, target: "_blank", rel: "noopener" %></div>
             <% end %>
-          </li>
+          <% end %>
         <% end %>
       <% else %>
         <li>

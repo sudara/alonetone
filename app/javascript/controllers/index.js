@@ -25,6 +25,9 @@ application.register("follow", FollowController)
 import FolloweesController from "./followees_controller"
 application.register("followees", FolloweesController)
 
+import ForumTopicsController from "./forum_topics_controller"
+application.register("forum-topics", ForumTopicsController)
+
 import HeaderSearchController from "./header_search_controller"
 application.register("header-search", HeaderSearchController)
 

@@ -99,6 +99,22 @@ footer#site_footer {
             box-sizing: border-box;
             color: $footer-forum-topics-link-text;
           }
+          &.new {
+            > a {
+              padding-right: 22px;
+            }
+            &::after {
+              content: '';
+              position: absolute;
+              top: 10px;
+              right: 8px;
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              background-color: $footer-forum-topics-accent;
+              pointer-events: none;
+            }
+          }
           div {
             position: absolute;
             font-family: $sans-font;
