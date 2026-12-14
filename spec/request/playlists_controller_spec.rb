@@ -343,6 +343,29 @@ RSpec.describe PlaylistsController, type: :request do
       expect(attachment_lookups).not_to include(*untitled.map(&:id))
       expect(blob_lookups).not_to include(*blob_ids)
     end
+
+    it "leaves out a track whose asset is deleted" do
+      playlist = playlists(:jamie_kiesl_loves)
+      deleted = assets(:henri_willig_finest_cheese)
+      deleted.soft_delete
+
+      get user_playlist_path(playlist.user, playlist)
+
+      expect(response).to be_successful
+      expect(response.body).to include(assets(:valid_arthur_mp3).name)
+      expect(response.body).not_to include(deleted.name)
+    end
+
+    it "lets the owner edit a playlist that has a track whose asset is deleted" do
+      playlist = playlists(:jamie_kiesl_loves)
+      assets(:henri_willig_finest_cheese).soft_delete
+      create_user_session(playlist.user)
+
+      get edit_user_playlist_path(playlist.user, playlist)
+
+      expect(response).to be_successful
+      expect(response.body).to include(assets(:valid_arthur_mp3).name)
+    end
   end
 
   describe "someone using the old theme" do

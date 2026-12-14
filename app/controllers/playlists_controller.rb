@@ -52,7 +52,7 @@ class PlaylistsController < ApplicationController
   end
 
   def edit
-    set_assets
+    set_edit_variables
     @page_title = "Editing \"#{@playlist.title}\" by #{@user.name}"
   end
 
@@ -107,7 +107,7 @@ class PlaylistsController < ApplicationController
       @playlist.is_private = is_private
       redirect_to edit_user_playlist_path(@user, @playlist), notice: 'Playlist was successfully updated.', status: :see_other
     else
-      set_assets
+      set_edit_variables
       render action: "edit", status: :unprocessable_content
     end
   end
@@ -131,7 +131,9 @@ class PlaylistsController < ApplicationController
     params.require(:playlist).permit(:cover_image, :title, :year, :is_private, :link1, :link2, :link3, :credits)
   end
 
-  def set_assets
+  def set_edit_variables
+    @tracks = @playlist.tracks.joins(:asset)
+    preload_filenames(@tracks.map(&:asset))
     @assets_pagy, @assets = pagy(@user.assets.recent, page_key: 'uploads_page', limit: 10)
   end
 

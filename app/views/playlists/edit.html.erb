@@ -15,7 +15,7 @@
         </div>
       </div>
       <div class="sortable" data-playlist-sort-target="sortable" data-controller="tracklist">
-        <% @playlist.tracks.each do |track| %>
+        <% @tracks.each do |track| %>
         <div class="asset playlist_asset" data-controller="normal-playback playlist-update" data-normal-playback-unopenable-value="true"
            data-id="<%= track.id %>" data-time="<%= track.asset.seconds %>"
            data-tracklist-target="track"
