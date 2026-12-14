@@ -60,10 +60,9 @@
     <div class="danger_tag">DANGER! DANGER!</div>
       <h2>Delete your account</h2>
       <p>
-        This will delete all your tracks, your playlists, your comments, your listening history and you will be logged out!
-        We'll email you, and you have 30 days to ask us to bring it all back.
+        This will delete all your tracks, your playlists, your comments, your listening history and you will be logged out.
       </p>
-      <%= form_with url: user_path(@user), method: :delete, data: { turbo_confirm: "Delete your account and everything in it?" } do |f| %>
+      <%= form_with url: user_path(@user), method: :delete, data: { turbo_confirm: "Delete your account, music and history?" } do |f| %>
         <%= f.hidden_field :login, value: @user.login %>
         <div>
           <%= f.password_field :password, placeholder: "Your password", autocomplete: 'current-password', required: true %>
