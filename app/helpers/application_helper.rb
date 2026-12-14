@@ -16,7 +16,7 @@ module ApplicationHelper
   end
 
   def authorized_for_comment(comment)
-    (moderator? || admin?) || (logged_in? && (comment.commenter == current_user || comment.user == current_user))
+    moderator? || (logged_in? && (comment.commenter_id == current_user.id || comment.user_id == current_user.id))
   end
 
   def edit_or_show(_user, playlist)

@@ -356,6 +356,34 @@ RSpec.describe CommentsController, type: :request do
     end
   end
 
+  it "loads tracks and profiles once for both columns of a user's comments" do
+    member = users(:jamie_kiesl)
+    received = comments(:public_non_spam_comment_to_another_user)
+    made = Comment.create!(commenter: member, commentable: assets(:valid_mp3), body: "Another great song")
+
+    queries = capture_queries { get user_comments_path(member) }
+
+    expect(response).to be_successful
+    page = Nokogiri::HTML(response.body)
+    expect(page.at_css(".comments_columns #left").text).to include(received.body)
+    expect(page.at_css(".comments_columns #right").text).to include(made.body)
+    expect(queries.grep(/FROM `assets`/).size).to eq(1)
+    expect(queries.grep(/FROM `profiles`/).size).to eq(1)
+  end
+
+  it "checks comment controls without fetching the track owner for each comment" do
+    create_user_session(users(:joeblow))
+    owner = users(:arthur)
+    comment = comments(:public_comment_on_asset_by_user)
+
+    queries = capture_queries { get "/comments" }
+
+    expect(response).to be_successful
+    expect(response.body).to include(comment.body)
+    expect(response.body).not_to match_css("#comment_#{comment.id} .comment_controls")
+    expect(queries.grep(/FROM `users` .*`users`\.`id` = #{owner.id} LIMIT 1/)).to be_empty
+  end
+
   context "private comments made by user" do
     let(:comment) { comments(:private_comment_on_asset_by_user) }
 

@@ -25,11 +25,17 @@ class Comment < ActiveRecord::Base
     end
   end
 
+  DISPLAY_ASSOCIATIONS = {
+    commenter: [:profile, { avatar_image_attachment: :blob }],
+    commentable: { user: [:profile, :settings, { avatar_image_attachment: :blob }] }
+  }.freeze
+
   def self.with_preloads
-    includes(
-      commenter: [:profile, { avatar_image_attachment: :blob }],
-      commentable: { user: [:profile, :settings, { avatar_image_attachment: :blob }] }
-    )
+    includes(DISPLAY_ASSOCIATIONS)
+  end
+
+  def self.preload_for_display(comments)
+    ActiveRecord::Associations::Preloader.new(records: comments, associations: DISPLAY_ASSOCIATIONS).call
   end
 
   # For the comments of one track, where the page already has the track and its owner

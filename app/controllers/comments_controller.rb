@@ -40,8 +40,9 @@ class CommentsController < ApplicationController
     if params[:login].present?
       find_user
       @page_title = "#{@user.name} Comments"
-      @pagy, @comments = pagy(@user.comments_received.with_preloads.on_track.public_or_private(display_private_comments?))
-      @pagy_comments_made, @comments_made = pagy(@user.comments_made.with_preloads.on_track.public_or_private(display_private_comments?), page_key: 'page_made')
+      @pagy, @comments = pagy(@user.comments_received.on_track.public_or_private(display_private_comments?))
+      @pagy_comments_made, @comments_made = pagy(@user.comments_made.on_track.public_or_private(display_private_comments?), page_key: 'page_made')
+      Comment.preload_for_display(@comments + @comments_made)
     else
       @page_title = "Recent Comments"
       @pagy, @comments = pagy(Comment.with_preloads.on_track.public_or_private(moderator?))
