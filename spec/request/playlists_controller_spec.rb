@@ -222,6 +222,49 @@ RSpec.describe PlaylistsController, type: :request do
   end
 
   context "a track in a playlist" do
+    it "keeps the first copy active and links to the same URLs the player uses" do
+      playlist = playlists(:will_studd_rockfort)
+      asset = assets(:will_studd_rockfort_combalou)
+      playlist.tracks.create!(asset: asset)
+      path = user_show_track_in_playlist_path(playlist.user, playlist, asset)
+
+      get path
+
+      rows = Nokogiri::HTML(response.body).css(".tracklist li[data-track-id='#{asset.id}']")
+      expect(rows.size).to eq(2)
+      expect(rows.first["class"]).to eq("active")
+      expect(rows.last["class"]).not_to eq("active")
+      expect(rows.first["data-track-page-url"]).to eq(path)
+      expect(rows.first["data-track-url"]).to eq("#{path}.mp3")
+      expect(rows.first.at_css("a.position_name_time")["href"]).to eq(path)
+      expect(rows.first.at_css("a.play_button")["href"]).to eq("#{path}.mp3")
+    end
+
+    it "loads only the selected asset when switching tracks in the frame" do
+      playlist = playlists(:will_studd_rockfort)
+      asset = assets(:will_studd_rockfort_combalou)
+      path = user_show_track_in_playlist_path(playlist.user, playlist, asset)
+
+      queries = capture_queries { get path, headers: { "Turbo-Frame" => "playlist-track" } }
+
+      expect(response).to be_successful
+      expect(response.body).to include(asset.name)
+      expect(response.body).not_to include("playlist_sidebar")
+      expect(queries.grep(/SELECT .* FROM `assets`/).size).to eq(1)
+      expect(queries.grep(/\ASELECT `tracks`\./)).to be_empty
+    end
+
+    it "rejects a track outside the playlist or removed from it" do
+      playlist = playlists(:will_studd_rockfort)
+      get user_show_track_in_playlist_path(playlist.user, playlist, assets(:will_studd_appellation_controlee))
+      expect(response).to have_http_status(:not_found)
+
+      track = tracks(:will_studd_rockfort_1)
+      track.soft_delete
+      get user_show_track_in_playlist_path(playlist.user, playlist, track.asset)
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "loads the commenters of the track at once" do
       playlist = playlists(:jamie_kiesl_loves)
       asset = assets(:henri_willig_finest_cheese)
@@ -255,6 +298,34 @@ RSpec.describe PlaylistsController, type: :request do
   end
 
   context "the track list of a playlist" do
+    it "loads only the sidebar fields and keeps the artist and playlist URLs distinct" do
+      playlist = playlists(:william_shatners_favorites)
+      asset = assets(:henri_willig_finest_cheese)
+      tracks(:william_shatners_favorites_1).update_column(:position, 7)
+      path = user_playlist_path(playlist.user, playlist)
+
+      queries = capture_queries { get path }
+
+      expect(response).to be_successful
+      row = Nokogiri::HTML(response.body).at_css(".tracklist li")
+      expect(row.at_css(".track_position").text.strip).to eq("07.")
+      expect(row["data-track-title"]).to eq(asset.name)
+      expect(row["data-track-artist"]).to eq(asset.user.name)
+      expect(row["data-track-artist-url"]).to eq(user_home_path(asset.user))
+      expect(row["data-track-waveform"]).to eq(waveform_user_track_path(asset.user, asset))
+      expect(row["data-track-duration"]).to eq(asset.seconds.to_s)
+      expect(row["data-track-url"]).to eq(user_show_track_in_playlist_path(playlist.user, playlist, asset, format: :mp3))
+      expect(queries.grep(/SELECT `(assets|tracks)`\.\*/)).to be_empty
+    end
+
+    it "skips audio file lookups when all tracks have titles" do
+      queries = capture_queries { get "/willstudd/playlists/rockfort" }
+
+      expect(response).to be_successful
+      expect(response.body).to include(assets(:will_studd_rockfort_combalou).name)
+      expect(queries.grep(/FROM `active_storage_attachments`.*'audio_file'/)).to be_empty
+    end
+
     it "loads the audio files of tracks without a title at once" do
       playlist = playlists(:jamie_kiesl_loves)
       untitled = [assets(:henri_willig_finest_cheese), assets(:valid_arthur_mp3)]

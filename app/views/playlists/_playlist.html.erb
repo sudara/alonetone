@@ -13,31 +13,31 @@
 </h2>
 
 <ul class="tracklist">
-<% @tracks.each do |track| %>
+<% cover_url = playlist_cover_url(@playlist, variant: :playlist_card).to_s %>
+<% active_index = @playlist_assets.index(@asset) if @asset %>
+<% @playlist_assets.each_with_index do |asset, index| %>
+  <% page_path = user_show_track_in_playlist_path(@user, @playlist, asset) %>
+  <% mp3_path = "#{page_path}.mp3" %>
+  <% title = asset.name %>
   <li data-tracklist-target="track"
-    class="<%= 'active' if first_active_track?(track, @asset) %>"
-    <%= tag.attributes(data: track_descriptor_data(track.asset,
-      url: user_show_track_in_playlist_path(@user, @playlist, track.asset, format: :mp3),
-      page_url: user_show_track_in_playlist_path(@user, @playlist, track.asset),
-      image: playlist_cover_url(@playlist, variant: :playlist_card).to_s)) %>>
+    class="<%= 'active' if index == active_index %>"
+    <%= tag.attributes(data: track_descriptor_data(asset, url: mp3_path, page_url: page_path, image: cover_url, title: title)) %>>
 
   <!-- Play button plays via the persistent player -->
-  <%= link_to user_show_track_in_playlist_path(@user, @playlist, track.asset, format: :mp3),
-    class: 'play_button', data: { "action": "click->tracklist#play", percy_ignore: true } do %>
+  <a href="<%= mp3_path %>" class="play_button" data-action="click->tracklist#play" data-percy-ignore="true">
     <i class="icon_play"></i>
-  <% end %>
+  </a>
 
   <!-- Track title switches the track details frame -->
-  <%= link_to user_show_track_in_playlist_path(@user, @playlist, track.asset),
-     class: 'position_name_time', data: { "turbo-frame": "playlist-track", "turbo-action": "advance" } do %>
+  <a href="<%= page_path %>" class="position_name_time" data-turbo-frame="playlist-track" data-turbo-action="advance">
     <span class="track_position">
-      <%= "%02d" % track.position %>.
+      <%= "%02d" % asset.track_position %>.
     </span>
     <span class="track_name">
-      <%= track.name %>
+      <%= title %>
     </span>
-    <span class='time_text'><%= track.asset.length %></span>
-  <% end %>
+    <span class='time_text'><%= asset.length %></span>
+  </a>
   </li>
 <% end %>
 </ul>

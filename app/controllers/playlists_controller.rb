@@ -4,7 +4,6 @@ class PlaylistsController < ApplicationController
   before_action :find_user, except: :all
   before_action :find_playlists, except: %i[index new create all sort]
   before_action :require_login, except: %i[index show all]
-  before_action :find_tracks, only: %i[show edit all]
 
   def all
     @playlist_pagy, @playlists = pagy(Playlist.recently_published.only_public.with_preloads, limit: 30)
@@ -29,13 +28,17 @@ class PlaylistsController < ApplicationController
   end
 
   def show
-    find_track_and_asset_in_playlist
+    find_asset_in_playlist
     @comments = @asset.comments.with_commenters.public_or_private(display_private_comments?) if @asset
     respond_to do |format|
       format.html do
         lazily_create_waveform_if_needed if @asset
         @page_title = @description = "#{@playlist.title} by #{@user.name}"
-        render partial: '/shared/asset' if turbo_frame_request? && @asset
+        if turbo_frame_request? && @asset
+          render partial: '/shared/asset'
+        else
+          set_playlist_assets
+        end
       end
       format.mp3 do
         listen(@asset, register: true)
@@ -117,15 +120,11 @@ class PlaylistsController < ApplicationController
 
   protected
 
-  def find_track_and_asset_in_playlist
+  def find_asset_in_playlist
     return unless params[:asset_id].present?
 
-    # @playlist.tracks includes assets and users, and pluck turns that into two joins
-    asset_ids = Track.where(playlist: @playlist).pluck(:asset_id)
+    asset_ids = Track.where(playlist: @playlist).select(:asset_id)
     @asset = Asset.where(id: asset_ids, permalink: params[:asset_id]).take!
-
-    # there may be many of the same asset in the playlist, but we're only ever going to refer to the first
-    @track = @playlist.tracks.where(asset_id: @asset.id).take!
   end
 
   def playlist_params
@@ -137,7 +136,7 @@ class PlaylistsController < ApplicationController
   end
 
   def set_playlists
-    @playlists =  current_user_is_admin_or_owner?(@user) ?
+    @playlists = current_user_is_admin_or_owner?(@user) ?
                       @user.playlists.include_private :
                       @user.playlists.only_public
 
@@ -159,8 +158,18 @@ class PlaylistsController < ApplicationController
     @playlist = @user.playlists.where(permalink: permalink).first || @user.playlists.where(id: permalink).take!
   end
 
-  def find_tracks
+  def set_playlist_assets
+    @playlist_assets = @playlist.assets
+      .select(:id, :user_id, :title, :permalink, :length, 'tracks.position AS track_position')
+      .preload(:user)
+    preload_filenames(@playlist_assets)
+  end
+
+  def preload_filenames(assets)
     # A track without a title shows the name of its audio file
-    @tracks = @playlist.tracks.preload(asset: { audio_file_attachment: :blob }) if @playlist
+    untitled = assets.select { |asset| asset.title.blank? }
+    return if untitled.empty?
+
+    ActiveRecord::Associations::Preloader.new(records: untitled, associations: { audio_file_attachment: :blob }).call
   end
 end
