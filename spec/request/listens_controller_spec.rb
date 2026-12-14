@@ -78,5 +78,35 @@ RSpec.describe ListensController, type: :request do
       expect(queries.grep(/FROM `profiles` WHERE.*`user_id` = /)).to be_empty
       expect(queries.grep(/FROM `settings` WHERE.*`user_id` = /)).to be_empty
     end
+
+    it "leaves out a listen whose track is deleted" do
+      user = users(:arthur)
+      Listen.where(listener: user).delete_all
+      deleted = assets(:valid_mp3)
+      Listen.create!(asset: deleted, listener: user, track_owner: deleted.user)
+      Listen.create!(asset: assets(:valid_arthur_mp3), listener: user, track_owner: user)
+      deleted.soft_delete
+
+      get listens_path(user.login)
+
+      expect(response).to be_successful
+      expect(response.body).to include(assets(:valid_arthur_mp3).name)
+      expect(response.body).not_to include(deleted.name)
+    end
+
+    it "leaves out a play of the owner's track when that track is deleted" do
+      user = users(:arthur)
+      create_user_session(user)
+      Listen.where(track_owner: user).delete_all
+      deleted = assets(:valid_arthur_mp3)
+      Listen.create!(asset: deleted, listener: users(:sudara), track_owner: user)
+      deleted.soft_delete
+
+      get listens_path(user.login)
+
+      expect(response).to be_successful
+      expect(response.body).to include("Latest Listens to your tracks")
+      expect(response.body).not_to include(deleted.name)
+    end
   end
 end

@@ -16,6 +16,8 @@ class ListensController < ApplicationController
 
   def find_listen_history
     @listens_pagy, @listens = pagy(listening_history, page_key: 'listens_page', limit: 10)
+    # A join to assets here makes MySQL look up the asset of every listen for the page count
+    @listens = @listens.select(&:asset)
     return unless current_user_is_admin_or_owner?(@user)
 
     @track_plays_pagy, @track_plays = pagy(@user.track_plays, page_key: 'track_plays_page', limit: 10)
