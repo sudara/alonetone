@@ -14,8 +14,7 @@ class AssetsController < ApplicationController
     if stale?(Asset.last_updated)
       @page_title = @description = "Latest Music"
       @tab = 'home'
-      @assets = throttle_per_user(Asset.published.latest(30), per_user: 2, total: 5)
-      set_related_lastest_variables
+      load_homepage
       respond_to :html
     end
   end
@@ -311,12 +310,32 @@ class AssetsController < ApplicationController
     records.select { |record| (counts[record.user_id] += 1) <= per_user }.first(total)
   end
 
-  def set_related_lastest_variables
-    @favorites = Track.favorites_for_home
-    @popular = Asset.with_preloads.published.order('hotness DESC').limit(5)
+  def load_homepage
+    @assets = throttle_per_user(Asset.published.latest(30), per_user: 2, total: 5)
     @playlists = throttle_per_user(Playlist.for_home.limit(20), per_user: 1, total: 4)
+    @favorites = Track.favorites_for_home
+    @popular = Asset.published.order(hotness: :desc).limit(5)
     @comments = admin? ? Comment.last_5_private : Comment.to_other_members.last_5_public
     @followee_tracks = current_user.new_tracks_from_followees(5) if user_has_tracks_from_followees?
+    preload_homepage
+  end
+
+  def preload_homepage
+    preload(@playlists, cover_image_attachment: :blob)
+    preload(@comments, %i[commentable commenter])
+    preload(@favorites, :asset)
+
+    assets = @assets + @popular + @followee_tracks.to_a
+    assets += @favorites.map(&:asset) + @comments.filter_map(&:commentable)
+    preload(assets + @playlists + @favorites, :user)
+
+    artists = assets.map(&:user)
+    preload(artists + @comments.filter_map(&:commenter), [:profile, { avatar_image_attachment: :blob }])
+    preload(artists, :settings) unless logged_in?
+  end
+
+  def preload(records, associations)
+    ActiveRecord::Associations::Preloader.new(records: records, associations: associations).call
   end
 
   def set_related_show_variables

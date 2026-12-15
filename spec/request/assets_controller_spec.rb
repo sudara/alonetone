@@ -100,6 +100,25 @@ RSpec.describe AssetsController, type: :request do
       expect(cards.map { |card| card['data-id'].to_i }).to eq(expected.map(&:id))
     end
 
+    it 'loads profiles and guest comment settings once across homepage sections' do
+      queries = capture_queries { get '/' }
+
+      expect(queries.grep(/FROM `profiles`/).size).to eq(1)
+      expect(queries.grep(/FROM `settings`/).size).to eq(1)
+    end
+
+    it 'does not issue more queries as more members favorite tracks' do
+      get '/'
+      before = capture_queries { get '/' }
+
+      users(:will_studd, :henri_willig).each { |user| user.toggle_favorite(assets(:valid_mp3)) }
+      after = capture_queries { get '/' }
+
+      favorites = Nokogiri::HTML(response.body).css('#home_favorites_area .favorited_by')
+      expect(favorites.size).to eq(3)
+      expect(after.size).to eq(before.size)
+    end
+
     # take the latest published (where(private: false)) asset to make sure it
     # should have been displayed on the page
     it 'should not display a deleted asset whose user was also deleted' do

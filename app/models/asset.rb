@@ -112,7 +112,7 @@ class Asset < ApplicationRecord
   end
 
   def self.latest(limit = 10)
-    with_preloads.limit(limit).order('assets.created_at DESC, assets.id DESC')
+    limit(limit).order('assets.created_at DESC, assets.id DESC')
   end
 
   def self.id_not_in(asset_ids)
