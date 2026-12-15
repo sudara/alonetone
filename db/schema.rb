@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_140000) do
   create_table "account_requests", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "details"
@@ -261,6 +261,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.string "year"
     t.index ["permalink"], name: "index_playlists_on_permalink"
     t.index ["position"], name: "index_playlists_on_position"
+    t.index ["published", "is_favorite", "deleted_at", "published_at"], name: "index_playlists_on_published_favorite_deleted_published_at"
     t.index ["user_id"], name: "index_playlists_on_user_id"
   end
 
@@ -561,6 +562,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.datetime "updated_at"
     t.integer "user_id"
     t.index ["asset_id"], name: "index_tracks_on_asset_id"
+    t.index ["is_favorite", "deleted_at", "created_at"], name: "index_tracks_on_favorite_deleted_created"
     t.index ["is_favorite"], name: "index_tracks_on_is_favorite"
     t.index ["playlist_id"], name: "index_tracks_on_playlist_id"
     t.index ["user_id"], name: "index_tracks_on_user_id"

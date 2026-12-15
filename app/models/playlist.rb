@@ -202,7 +202,8 @@ end
 #
 # Indexes
 #
-#  index_playlists_on_permalink  (permalink)
-#  index_playlists_on_position   (position)
-#  index_playlists_on_user_id    (user_id)
+#  index_playlists_on_permalink                                (permalink)
+#  index_playlists_on_position                                 (position)
+#  index_playlists_on_published_favorite_deleted_published_at  (published,is_favorite,deleted_at,published_at)
+#  index_playlists_on_user_id                                  (user_id)
 #
