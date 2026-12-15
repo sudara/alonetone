@@ -87,20 +87,17 @@ RSpec.describe AssetsController, type: :request do
       expect(latest_area).not_to include('spam-track-3')
     end
 
-    it 'caps a single user to 2 playlists in the recent playlists list' do
-      spammer = users(:arthur)
-      6.times do |i|
-        playlist = spammer.playlists.build(title: "spam-playlist-#{i}", published: true, is_mix: true)
-        playlist.save(validate: false)
-        playlist.update_columns(published_at: Time.current + i.seconds)
+    it 'shows the four most recent playlists by different authors' do
+      recent = playlists(:mix, :arthurs_playlist, :owp, :henri_willig_polderkaas, :will_studd_rockfort)
+      recent.each_with_index do |playlist, i|
+        playlist.update_columns(published: true, published_at: i.minutes.ago)
       end
 
-      get '/', params: { white: true }
+      get '/'
 
-      playlists_area = Nokogiri::HTML(response.body).at_css('#home_playlists_area').to_html
-      expect(playlists_area).to include('spam-playlist-5')
-      expect(playlists_area).to include('spam-playlist-4')
-      expect(playlists_area).not_to include('spam-playlist-3')
+      cards = Nokogiri::HTML(response.body).css('#home_playlists_area .playlist')
+      expected = playlists(:mix, :owp, :henri_willig_polderkaas, :will_studd_rockfort)
+      expect(cards.map { |card| card['data-id'].to_i }).to eq(expected.map(&:id))
     end
 
     # take the latest published (where(private: false)) asset to make sure it

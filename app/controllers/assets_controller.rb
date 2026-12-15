@@ -314,7 +314,7 @@ class AssetsController < ApplicationController
   def set_related_lastest_variables
     @favorites = Track.favorites_for_home
     @popular = Asset.with_preloads.published.order('hotness DESC').limit(5)
-    @playlists = throttle_per_user(Playlist.for_home.limit(20), per_user: 2, total: 4)
+    @playlists = throttle_per_user(Playlist.for_home.limit(20), per_user: 1, total: 4)
     @comments = admin? ? Comment.last_5_private : Comment.to_other_members.last_5_public
     @followee_tracks = current_user.new_tracks_from_followees(5) if user_has_tracks_from_followees?
   end
