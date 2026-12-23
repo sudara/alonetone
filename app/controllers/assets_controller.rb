@@ -121,7 +121,7 @@ class AssetsController < ApplicationController
     @playlists = playlists
 
     flashes = ""
-    live_assets = []
+    saved_assets = []
 
     @assets.each do |asset|
       if asset.new_record?
@@ -130,26 +130,21 @@ class AssetsController < ApplicationController
       end
 
       flashes += "#{CGI.escapeHTML asset.mp3_file_name} uploaded successfully!<br/>"
-      if asset.spam? # makes an api call
-        AssetCommand.new(asset).mark_spam_and_soft_delete
-      else
-        live_assets << asset
-      end
+      saved_assets << asset
     end
 
     if @playlist
       flash[:ok] = "#{flashes}<br/>You had ID3 tags in place so we created an album for you".html_safe
       redirect_to edit_user_playlist_path(@user, @playlist)
-    elsif live_assets.present?
-      notify_followers_of(live_assets)
-      if live_assets.count == 1
-        redirect_to edit_user_track_path(current_user, live_assets.first)
+    elsif saved_assets.present?
+      notify_followers_of(saved_assets)
+      if saved_assets.count == 1
+        redirect_to edit_user_track_path(current_user, saved_assets.first)
       else
         flash[:ok] = "#{flashes}<br/>Check the title and add a description for your tracks".html_safe
-        redirect_to mass_edit_user_tracks_path(current_user, assets: live_assets.collect(&:id))
+        redirect_to mass_edit_user_tracks_path(current_user, assets: saved_assets.collect(&:id))
       end
     elsif @assets.present?
-      # Everything we got was soft-deleted as spam. Don't tip off the uploader.
       flash[:ok] = flashes.html_safe
       redirect_to user_tracks_path(current_user)
     else
