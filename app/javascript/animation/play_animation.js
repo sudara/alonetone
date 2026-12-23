@@ -61,9 +61,19 @@ export default class PlayAnimation {
 
   setupTimelines() {
     this.tl = gsap.timeline().timeScale(2.2)
-    this.spinballTl = gsap.timeline().timeScale(1)
-    this.dottyRotationTl = gsap.timeline().timeScale(1)
+    this.spinballTl = gsap.timeline({ paused: true }).timeScale(1)
+    this.dottyRotationTl = gsap.timeline({ paused: true }).timeScale(1)
     this.setProps()
+    this.spinballTl.to(this.spinballGroup, 2, {
+      rotation: '+=360',
+      ease: 'none',
+      repeat: -1,
+    })
+    this.dottyRotationTl.to(this.dotty, 4, {
+      rotation: '-=360',
+      repeat: -1,
+      ease: 'none',
+    })
     this.tl
       .addLabel('playButton') // starting state
       .addPause()
@@ -127,32 +137,34 @@ export default class PlayAnimation {
     })
   }
 
+  startSpinning() {
+    this.spinballTl.play()
+    this.dottyRotationTl.play()
+  }
+
+  stopSpinning() {
+    this.spinballTl.pause()
+    this.dottyRotationTl.pause()
+  }
+
   loadingAnimation() {
-    this.spinballTl.to(this.spinballGroup, 2, {
-      rotation: '+=360',
-      ease: 'none',
-      repeat: -1,
-    })
-    this.dottyRotationTl.to(this.dotty, 4, {
-      rotation: '-=360',
-      repeat: -1,
-      ease: 'none',
-    })
+    this.startSpinning()
     this.tl.play('loadingAnimation')
   }
 
   pausingAnimation() {
     this.tl.play('pausingAnimation')
-    this.dottyRotationTl.pause()
-    this.spinballTl.pause()
+    this.stopSpinning()
   }
 
   showPlayButton() {
+    this.stopSpinning()
     this.tl.restart().pause('playButton')
     this.setProps()
   }
 
   showPauseButton() {
+    this.stopSpinning()
     this.tl.pause('pauseButton')
   }
 
@@ -160,6 +172,7 @@ export default class PlayAnimation {
   // We might connect with an svg that was already partially animated
   // This is called on stimulus disconnect to reset the animation's state
   reset() {
+    this.stopSpinning()
     this.replaceClonedSVGWithOldElement()
   }
 }

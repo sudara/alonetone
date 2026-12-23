@@ -10,9 +10,9 @@ export default class LargePlayAnimation {
   }
 
   setupTimelines() {
-    this.eyesTl = gsap.timeline({ repeat: -1 }).timeScale(1.8);
-    this.dottyRotationTl = gsap.timeline({}).timeScale(1.9);
-    this.tl = gsap.timeline({ paused: true }).timeScale(2.6);
+    this.eyesTl = gsap.timeline({ paused: true, repeat: -1 }).timeScale(1.8);
+    this.dottyRotationTl = gsap.timeline({ paused: true }).timeScale(1.9);
+    this.tl = gsap.timeline({ paused: true, onComplete: () => this.stopSpinning() }).timeScale(2.6);
 
     this.centerCircle = this.select('.centerCircle')
     this.pauseContainer = this.select('.pauseContainer')
@@ -147,24 +147,39 @@ export default class LargePlayAnimation {
       .addLabel('pauseButton')
   }
 
+  // These loop forever and cost a repaint per frame, even while the player is hidden
+  startSpinning() {
+    this.eyesTl.play()
+    this.dottyRotationTl.play()
+  }
+
+  stopSpinning() {
+    this.eyesTl.pause()
+    this.dottyRotationTl.pause()
+  }
 
   loadingAnimation() {
+    this.startSpinning()
     this.tl.play('loadingAnimation')
   }
 
   pausingAnimation() {
+    this.startSpinning()
     this.tl.play('pausingAnimation')
   }
 
   showPlayButton() {
+    this.stopSpinning()
     this.tl.pause('playButton')
   }
 
   showPauseButton() {
+    this.stopSpinning()
     this.tl.pause('pauseButton')
   }
 
   reset() {
+    this.stopSpinning()
     gsap.set([this.dotty, this.centerCircle, this.icon, this.outline,
       this.pauseContainer, this.pauseGroup, this.pauseLoopGroup], {
       clearProps: 'all',
