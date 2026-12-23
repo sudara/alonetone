@@ -16,6 +16,64 @@ RSpec.describe PlaylistsController, type: :request do
       expect(response.body).to match_css('link[href]')
     end
 
+    it "does not offer embed code by default" do
+      get "/willstudd/playlists/rockfort"
+
+      expect(response.body).not_to include('playlist_embed', 'twitter:player')
+    end
+
+    context "when the artist is a moderator" do
+      before { users(:will_studd).update_column(:moderator, true) }
+
+      it "offers the embed code to the owner, under the player and not in the sidebar" do
+        create_user_session(users(:will_studd))
+        get "/willstudd/playlists/rockfort"
+
+        expect(response.body).to match_css('#playlist_and_track_content + .playlist_embed')
+        expect(response.body).not_to match_css('.playlist_sidebar .playlist_embed')
+        expect(response.body).to match_css('.playlist_embed .eyes_only_tape[aria-hidden="true"]')
+        expect(response.body).to include('For your eyes only', 'Only you see this box')
+        expect(response.body).to include("&lt;iframe src=&quot;#{embed_playlist_url('willstudd', 'rockfort')}&quot;")
+      end
+
+      it "tells an admin who else sees the embed code" do
+        create_user_session(users(:sudara))
+        get "/willstudd/playlists/rockfort"
+
+        expect(response.body).to include("Only #{users(:will_studd).name} and admins see this box")
+        expect(response.body).not_to include('Only you see this box')
+      end
+
+      it "does not offer the embed code to a visitor" do
+        get "/willstudd/playlists/rockfort"
+
+        expect(response.body).not_to include('playlist_embed')
+      end
+
+      it "does not offer the embed code to another artist" do
+        create_user_session(users(:jamie_kiesl))
+        get "/willstudd/playlists/rockfort"
+
+        expect(response.body).not_to include('playlist_embed')
+      end
+
+      it "points the player card at the embed page" do
+        get "/willstudd/playlists/rockfort"
+
+        expect(response.body).to include('<meta name="twitter:card" content="player" />')
+        expect(response.body).to include(%(<meta name="twitter:player" content="#{embed_playlist_url('willstudd', 'rockfort')}" />))
+      end
+
+      it "does not offer embed code for a private playlist" do
+        playlists(:will_studd_rockfort).update_column(:published, false)
+        create_user_session(users(:will_studd))
+        get "/willstudd/playlists/rockfort"
+
+        expect(response).to be_successful
+        expect(response.body).not_to include('playlist_embed', 'twitter:player')
+      end
+    end
+
     it "is redirected to login when editing a playlist" do
       get edit_user_playlist_path('sudara', 'owp')
 

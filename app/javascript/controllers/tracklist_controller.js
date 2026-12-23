@@ -15,6 +15,8 @@ const trackId = (event) => (event.detail && event.detail.track && event.detail.t
 export default class extends Controller {
   static targets = ['track', 'bigPlay']
 
+  static values = { cue: Boolean }
+
   connect() {
     // every player:* event carries detail.track, so each handler reads its own
     // track id rather than leaning on event ordering to keep `current` fresh
@@ -29,6 +31,8 @@ export default class extends Controller {
     document.addEventListener('player:loading', this.onLoading)
     document.addEventListener('player:queueended', this.onStopped)
     this.render()
+    // the player can connect after this controller, so wait for Stimulus to finish
+    if (this.cueValue) queueMicrotask(() => this.cue())
   }
 
   disconnect() {
@@ -37,6 +41,15 @@ export default class extends Controller {
     document.removeEventListener('player:paused', this.onPaused)
     document.removeEventListener('player:loading', this.onLoading)
     document.removeEventListener('player:queueended', this.onStopped)
+  }
+
+  cue() {
+    if (!this.hasTrackTarget) return
+    this.dispatch('cue', { target: window, detail: { queue: this.queue(), startIndex: 0 } })
+  }
+
+  queue() {
+    return this.trackTargets.map((el) => this.descriptor(el))
   }
 
   // Clicking the row that's already loaded toggles the persistent player rather
@@ -86,8 +99,7 @@ export default class extends Controller {
     this.markActive(row)
     if (!wasActive) this.showTrackDetail(row)
     const startIndex = this.trackTargets.indexOf(row)
-    const queue = this.trackTargets.map((el) => this.descriptor(el))
-    this.dispatch('play', { target: window, detail: { queue, startIndex } })
+    this.dispatch('play', { target: window, detail: { queue: this.queue(), startIndex } })
   }
 
   // Stitches auto-advances without a click, so keep the playlist detail frame

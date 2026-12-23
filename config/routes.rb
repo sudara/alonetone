@@ -125,6 +125,9 @@ Rails.application.routes.draw do
     resource :users, only: %i[new create show], controller: :mass_invites_users
   end
 
+  get 'embed/:login/playlists/:id', to: 'embeds#playlist', as: :embed_playlist, format: false
+  get 'embed/:login/tracks/:id', to: 'embeds#track', as: :embed_track, format: false
+
   get ':login/history' => 'listens#index', :as => 'listens'
   get ':login/comments' => 'comments#index', :as => 'user_comments'
   get '/:login/toggle-follow' => 'following#toggle_follow', as: :toggle_follow

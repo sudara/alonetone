@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <%# every link leaves the frame, the rest of the site refuses to load inside one %>
+  <base target="_blank">
+  <title><%= [@page_title, 'alonetone'].compact.join(' | ') %></title>
+  <%= stylesheet_link_tag 'embed', media: '(prefers-color-scheme: light)' %>
+  <%= stylesheet_link_tag 'embed_dark', media: '(prefers-color-scheme: dark)' %>
+  <%= javascript_include_tag 'embed', defer: true %>
+  <% if (key = Rails.configuration.alonetone.bugsnag_api_key).present? %>
+    <meta name="bugsnag-api-key" content="<%= key %>">
+  <% end %>
+</head>
+<body>
+  <%= yield %>
+</body>
+</html>

@@ -23,6 +23,26 @@ RSpec.describe Asset, type: :model do
     end
   end
 
+  describe '#embeddable?' do
+    let(:asset) { assets(:will_studd_rockfort_combalou) }
+
+    before { asset.user.update_column(:moderator, true) }
+
+    it 'is true for a published track of a moderator' do
+      expect(asset).to be_embeddable
+    end
+
+    it 'is false when the user is not a moderator' do
+      asset.user.update_column(:moderator, false)
+      expect(asset).not_to be_embeddable
+    end
+
+    it 'is false for a private track' do
+      asset.private = true
+      expect(asset).not_to be_embeddable
+    end
+  end
+
   describe 'scopes' do
     it 'include avatar image to prevent n+1 queries' do
       expect do

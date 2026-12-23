@@ -178,6 +178,10 @@ class User < ApplicationRecord
     self[:moderator] || self[:admin]
   end
 
+  def can_embed?
+    moderator?
+  end
+
   def activate!
     !active? ? clear_token! : false
   end

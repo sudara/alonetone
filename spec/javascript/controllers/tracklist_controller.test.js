@@ -66,6 +66,28 @@ describe('tracklist#play', () => {
   })
 })
 
+describe('cueing the player', () => {
+  it('hands the player the whole queue when the cue value is set', async () => {
+    const cued = []
+    window.addEventListener('tracklist:cue', (e) => cued.push(e.detail))
+
+    await start(`<div data-controller="tracklist" data-tracklist-cue-value="true">${row(1)}${row(2)}</div>`)
+
+    expect(cued).toHaveLength(1)
+    expect(cued[0].startIndex).toBe(0)
+    expect(cued[0].queue.map((t) => t.id)).toEqual([1, 2])
+  })
+
+  it('does not cue a tracklist that did not ask for it', async () => {
+    const cued = []
+    window.addEventListener('tracklist:cue', (e) => cued.push(e.detail))
+
+    await start(`<div data-controller="tracklist">${row(1)}</div>`)
+
+    expect(cued).toHaveLength(0)
+  })
+})
+
 describe('state mirroring', () => {
   it('marks the current row playing and leaves the others alone', async () => {
     await start(`<div data-controller="tracklist">${row(1)}${row(2)}</div>`)

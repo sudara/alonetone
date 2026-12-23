@@ -1,0 +1,223 @@
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: $embed-background;
+}
+
+.embed {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid $embed-border;
+  border-radius: 6px;
+
+  // the bar sits in the page here instead of floating over it
+  #player {
+    position: static;
+    width: auto;
+    margin: 0;
+    // keep the bar's space while the script loads, so nothing jumps
+    &[hidden] {
+      display: block;
+      visibility: hidden;
+    }
+    .player_titlebar,
+    .player_widget {
+      border-radius: 0;
+      backdrop-filter: none;
+    }
+    .player_widget {
+      box-shadow: none;
+    }
+  }
+
+  .embed_logo {
+    display: block;
+    width: 28px;
+    height: 21px;
+    background: transparent url("alonetone_logo_dark.svg") center no-repeat;
+    background-size: contain;
+  }
+}
+
+.embed_playlist {
+  display: grid;
+  // 58px is the height of the titles, which keeps this top block as tall as the wide one
+  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'cover titles'
+    'player player'
+    'tracks tracks';
+
+  @media (min-width: 480px) {
+    grid-template-columns: 152px minmax(0, 1fr);
+    grid-template-areas:
+      'cover titles'
+      'cover player'
+      'tracks tracks';
+  }
+
+  .embed_cover {
+    grid-area: cover;
+    display: block;
+    aspect-ratio: 1;
+    img,
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .generated_svg_cover {
+      height: 100%;
+    }
+  }
+
+  .embed_titles {
+    grid-area: titles;
+    position: relative;
+    align-self: center;
+    padding: 8px 12px;
+    h1,
+    h2 {
+      margin: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    h1 {
+      padding-right: 36px;
+      font-family: $sans-font;
+      font-size: 16px;
+      font-weight: bold;
+      line-height: 22px;
+      color: $embed-title-text;
+    }
+    h2 {
+      font-size: 14px;
+      font-weight: normal;
+      line-height: 20px;
+      color: $embed-artist-text;
+      .by {
+        color: $embed-by-text;
+      }
+    }
+    .embed_logo {
+      position: absolute;
+      top: 9px;
+      right: 12px;
+    }
+  }
+
+  #player {
+    grid-area: player;
+    // the album cover is already on screen
+    .player_image {
+      display: none;
+    }
+  }
+}
+
+.embed_tracklist {
+  grid-area: tracks;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+
+  li {
+    border-top: 1px solid $embed-track-border;
+  }
+
+  button {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: 100%;
+    // a fixed height, because EmbedsHelper sizes the iframe from the row count
+    height: 39px;
+    padding: 9px 12px 0;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    color: $embed-track-text;
+    background-color: transparent;
+    border: 0;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      background-color: $embed-track-background-hover;
+    }
+  }
+
+  .track_position {
+    min-width: 22px;
+    font-variant-numeric: tabular-nums;
+    color: $embed-track-position-text;
+  }
+  .track_name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: $medium-sans-font;
+  }
+  .time_text {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: $embed-track-time-text;
+  }
+
+  li.is-current button {
+    color: $embed-track-current-text;
+    background-color: $embed-track-current-background;
+    .track_position {
+      color: $embed-track-current-position-text;
+    }
+    .time_text {
+      color: $embed-track-current-text;
+    }
+  }
+  li.is-loading .track_position {
+    animation: embed_track_pulse 1.1s ease-in-out infinite;
+  }
+}
+
+@keyframes embed_track_pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.embed_track {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  .embed_logo {
+    align-self: flex-end;
+    width: 24px;
+    height: 18px;
+    margin: 0 12px 4px;
+  }
+}
+
+.embed_unavailable {
+  margin: 0;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: $embed-title-text;
+  a {
+    color: $embed-artist-text;
+  }
+}

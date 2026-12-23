@@ -1,0 +1,6 @@
+<%# locals: (url:, height:) -%>
+<%# X takes the title and image from the og: tags, so only the player tags are here %>
+<meta name="twitter:card" content="player" />
+<meta name="twitter:player" content="<%= url %>" />
+<meta name="twitter:player:width" content="<%= EmbedsHelper::X_CARD_WIDTH %>" />
+<meta name="twitter:player:height" content="<%= height %>" />

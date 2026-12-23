@@ -1,0 +1,31 @@
+<% @page_title = "#{@playlist.title} by #{@user.name}" %>
+<%# to_s, because a nil image makes each row look up its artist's avatar %>
+<% cover_url = playlist_cover_url(@playlist, variant: :playlist_card).to_s %>
+
+<div class="embed embed_playlist">
+  <%= link_to playlist_cover(@playlist, variant: :playlist_card),
+    user_playlist_path(@user, @playlist), class: 'embed_cover' %>
+
+  <div class="embed_titles">
+    <h1><%= link_to @playlist.title, user_playlist_path(@user, @playlist) %></h1>
+    <h2><span class="by">by</span> <%= link_to @user.name, user_home_path(@user) %></h2>
+    <%= link_to '', user_playlist_path(@user, @playlist), class: 'embed_logo', title: "#{@playlist.title} on alonetone", aria: { label: "#{@playlist.title} on alonetone" } %>
+  </div>
+
+  <%= render 'shared/player' %>
+
+  <ol class="embed_tracklist" data-controller="tracklist" data-tracklist-cue-value="true">
+    <% @tracks.each.with_index(1) do |track, number| %>
+      <%= tag.li data: track_descriptor_data(track.asset,
+        url: user_show_track_in_playlist_path(@user, @playlist, track.asset, format: :mp3),
+        page_url: user_show_track_in_playlist_path(@user, @playlist, track.asset),
+        image: cover_url).merge(tracklist_target: 'track') do %>
+        <button type="button" data-action="click->tracklist#play">
+          <span class="track_position"><%= "%02d" % number %>.</span>
+          <span class="track_name"><%= track.name %></span>
+          <span class="time_text"><%= track.asset.length %></span>
+        </button>
+      <% end %>
+    <% end %>
+  </ol>
+</div>

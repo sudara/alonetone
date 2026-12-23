@@ -184,6 +184,31 @@ RSpec.describe AssetsController, type: :request do
       expect(response).to be_successful
     end
 
+    it "has no player card by default" do
+      get user_track_path('willstudd', 'combalou')
+
+      expect(response).to be_successful
+      expect(response.body).not_to include('twitter:player')
+    end
+
+    it "has no player card for a private track, even for its owner" do
+      users(:will_studd).update_column(:moderator, true)
+      assets(:will_studd_rockfort_combalou).update_column(:private, true)
+      create_user_session(users(:will_studd))
+      get user_track_path('willstudd', 'combalou')
+
+      expect(response).to be_successful
+      expect(response.body).not_to include('twitter:player')
+    end
+
+    it "points the player card at the embed page when the artist is a moderator" do
+      users(:will_studd).update_column(:moderator, true)
+      get user_track_path('willstudd', 'combalou')
+
+      expect(response.body).to include('<meta name="twitter:card" content="player" />')
+      expect(response.body).to include(%(<meta name="twitter:player" content="#{embed_track_url('willstudd', 'combalou')}" />))
+    end
+
     it 'shows an assets without an attachment' do
       get user_track_path('henri_willig', 'this-track-has-no-mp3')
       expect(response).to be_successful

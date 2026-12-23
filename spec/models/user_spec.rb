@@ -131,6 +131,12 @@ RSpec.describe User, type: :model do
       expect(users(:sudara)).to be_moderator
     end
 
+    it "lets only mods and admins embed" do
+      expect(users(:sandbags).can_embed?).to eq(true)
+      expect(users(:sudara).can_embed?).to eq(true)
+      expect(users(:arthur).can_embed?).to eq(false)
+    end
+
     it "should not require a profile on update" do
       @user = new_user
       @user.save

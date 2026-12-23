@@ -44,6 +44,47 @@ RSpec.describe Playlist, type: :model do
     expect(playlists(:owp).tracks[1].position).to eq(2)
   end
 
+  describe "#embeddable?" do
+    let(:playlist) { playlists(:will_studd_rockfort) }
+
+    before { playlist.user.update_column(:moderator, true) }
+
+    it "is true for a public playlist of a moderator" do
+      expect(playlist).to be_embeddable
+    end
+
+    it "is false when the user is not a moderator" do
+      playlist.user.update_column(:moderator, false)
+      expect(playlist).not_to be_embeddable
+    end
+
+    it "is false for a private playlist" do
+      playlist.published = false
+      expect(playlist).not_to be_embeddable
+    end
+
+    it "is false for a favorites playlist" do
+      playlist.is_favorite = true
+      expect(playlist).not_to be_embeddable
+    end
+
+    it "is false when no track can be embedded" do
+      playlist.assets.update_all(private: true)
+      expect(playlist.reload).not_to be_embeddable
+    end
+
+    it "only counts published tracks by artists who can embed" do
+      private_asset = assets(:will_studd_rockfort_combalou)
+      private_asset.update_column(:private, true)
+      guest_asset = assets(:henri_willig_the_goat)
+      playlist.tracks.create!(asset: guest_asset, user: playlist.user)
+
+      embeddable = playlist.reload.embeddable_tracks.map(&:asset)
+      expect(embeddable).not_to include(private_asset, guest_asset)
+      expect(embeddable.size).to eq(2)
+    end
+  end
+
   describe "publishable" do
     let(:playlist) do
       Playlist.new(

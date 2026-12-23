@@ -1,0 +1,7 @@
+<% @page_title = "#{@asset.name} by #{@user.name}" %>
+
+<%= tag.div class: 'embed embed_track',
+  data: track_descriptor_data(@asset).merge(controller: 'tracklist', tracklist_cue_value: true, tracklist_target: 'track') do %>
+  <%= render 'shared/player' %>
+  <%= link_to '', user_track_path(@user, @asset), class: 'embed_logo', title: "#{@asset.name} on alonetone", aria: { label: "#{@asset.name} on alonetone" } %>
+<% end %>

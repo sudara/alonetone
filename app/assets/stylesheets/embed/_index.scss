@@ -1,0 +1,6 @@
+// The embed reuses the persistent player bar, so it loads only the site styles that bar needs.
+@import '../normalize';
+@import '../variables';
+@import '../components/typography';
+@import '../components/persistent_player';
+@import 'embed';

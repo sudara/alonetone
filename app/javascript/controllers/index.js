@@ -10,6 +10,9 @@ application.register("big-play", BigPlayController)
 import BlankSlateController from "./blank_slate_controller"
 application.register("blank-slate", BlankSlateController)
 
+import ClipboardController from "./clipboard_controller"
+application.register("clipboard", ClipboardController)
+
 import CommentController from "./comment_controller"
 application.register("comment", CommentController)
 

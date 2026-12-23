@@ -9,6 +9,9 @@
   <meta property="og:description" content="An album by <%= @user.name %>" />
   <meta property="music.musician" content="<%= user_home_url(@user) %>">
   <meta property="og:image" content="<%= playlist_cover_url(@playlist, variant: :playlist_cover) %>" />
+  <% if @playlist.embeddable? %>
+    <%= render 'shared/player_card', url: embed_playlist_url(@user, @playlist), height: playlist_embed_height(@playlist) %>
+  <% end %>
 <% end %>
 
 <div class="page_container" id="playlist_and_track_content_header">
@@ -52,3 +55,21 @@
     <% end %>
   <% end %>
 </div>
+
+<% if authorized? && @playlist.embeddable? %>
+  <div class="page_container playlist_embed">
+    <div class="playlist_embed_box" data-controller="clipboard">
+      <div class="eyes_only_tape" aria-hidden="true">
+        <% 6.times do %><span>For your eyes only</span><% end %>
+      </div>
+      <h2>Embed this <%= @playlist.type %></h2>
+      <p>
+        <%= @user == current_user ? 'Only you see this box.' : "Only #{@user.name} and admins see this box." %>
+        Paste the code into your site to show a player for this <%= @playlist.type %>.
+      </p>
+      <textarea readonly rows="5" aria-label="Embed code"
+        data-clipboard-target="source" data-action="focus->clipboard#select"><%= playlist_embed_code(@playlist) %></textarea>
+      <button type="button" data-clipboard-target="button" data-action="clipboard#copy">Copy code</button>
+    </div>
+  </div>
+<% end %>

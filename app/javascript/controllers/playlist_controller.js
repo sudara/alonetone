@@ -10,6 +10,10 @@ export default class extends Controller {
     this.resize()
   }
 
+  coverTargetDisconnected() {
+    this.element.style.paddingBottom = ''
+  }
+
   coverTargetConnected() {
     this.sidebarDownloadsTarget.style.display = 'none'
     this.smallCoverTarget.style.display = 'none'
@@ -36,7 +40,7 @@ export default class extends Controller {
   alignCredits() {
     if (this.isTwoColumn()) {
       this.creditsTarget.style.width = `${this.contentTarget.clientWidth}px`
-      this.element.style.paddingBottom = `${this.offset()}px`
+      this.element.style.paddingBottom = `${Math.max(0, this.offset())}px`
     } else {
       this.creditsTarget.style.width = '100%'
       this.element.style.paddingBottom = '0px'
@@ -60,8 +64,13 @@ export default class extends Controller {
   }
 
   offset() {
+    return this.creditsTarget.clientHeight - this.heightDifference() - this.freeSpaceBelow()
+  }
+
+  // the credits can hang into main's bottom padding, but only when nothing sits below this element
+  freeSpaceBelow() {
+    if (this.element.nextElementSibling?.offsetHeight) return 0
     const mainElement = document.getElementsByTagName('main')[0]
-    const mainPaddingBottom = parseInt(window.getComputedStyle(mainElement).getPropertyValue('padding-bottom'), 10)
-    return this.creditsTarget.clientHeight - this.heightDifference() - mainPaddingBottom
+    return parseInt(window.getComputedStyle(mainElement).getPropertyValue('padding-bottom'), 10)
   }
 }

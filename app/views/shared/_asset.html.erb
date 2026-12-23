@@ -10,6 +10,9 @@
 	  <meta property="og:description" content="A track by <%= @user.name %>" />
 	  <meta property="og:image" content="<%= user_avatar_url(@user, variant: :large_avatar) %>" />
 	  <meta property="music.musician" content="<%= user_home_path(@user) %>">
+	  <% if @asset.embeddable? %>
+	    <%= render 'shared/player_card', url: embed_track_url(@user, @asset), height: EmbedsHelper::TRACK_EMBED_HEIGHT %>
+	  <% end %>
 	<% end %>
 
 <div class="track_content" data-controller="tracklist">

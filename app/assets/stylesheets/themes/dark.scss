@@ -90,6 +90,21 @@ $edit-profile-heading-text: $grey50;
 $edit-profile-hint-background: $grey1000;
 $edit-profile-hint-text: $grey600;
 
+// embed.scss
+$embed-background: $grey1150;
+$embed-border: $grey1000;
+$embed-title-text: $white;
+$embed-artist-text: $orange300;
+$embed-by-text: $grey800;
+$embed-track-text: $white;
+$embed-track-position-text: $grey800;
+$embed-track-time-text: $grey500;
+$embed-track-border: $grey1000;
+$embed-track-background-hover: $grey1100;
+$embed-track-current-background: $orange800;
+$embed-track-current-text: $white;
+$embed-track-current-position-text: $orange100;
+
 // static_pages.scss
 $static-page-heading-background: $grey1150;
 $static-page-heading-text: $grey100;
@@ -113,6 +128,14 @@ $pagy-link-text-active: $accent;
 
 // playlist.scss
 $playlist-sidebar-background: $grey1150;
+$playlist-embed-background: $grey1100;
+$playlist-embed-heading-text: $grey50;
+$playlist-embed-tape-stripe: $yellow300;
+$playlist-embed-tape-text: $grey400;
+$playlist-embed-hint-text: $grey500;
+$playlist-embed-code-text: $grey100;
+$playlist-embed-code-background: $grey1200;
+$playlist-embed-code-border: $grey1000;
 
 // playlist_cover_view.scss
 $playlist-options-background: $grey1000;

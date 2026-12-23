@@ -184,6 +184,10 @@ class Asset < ApplicationRecord
     !private?
   end
 
+  def embeddable?
+    published? && user.can_embed?
+  end
+
   def publish!
     update(private: false) && notify_followers if private?
   end

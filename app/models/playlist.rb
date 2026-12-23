@@ -79,6 +79,15 @@ class Playlist < ActiveRecord::Base
     !published?
   end
 
+  def embeddable?
+    published? && !is_favorite? && user.can_embed? && embeddable_tracks.any?
+  end
+
+  # each track's artist must be able to embed too, so a mix cannot embed other artists' tracks
+  def embeddable_tracks
+    tracks.select { |track| track.asset&.embeddable? }
+  end
+
   def is_private=(value)
     return if value.nil?
 

@@ -40,19 +40,35 @@ export default class extends Controller {
   // Must stay synchronous from the originating click so stitches can unlock the
   // audio nodes while the user gesture is still on the stack (iOS).
   load(event) {
+    this.start(event.detail.queue, event.detail.startIndex)
+  }
+
+  start(queue, startIndex) {
     const p = engine()
     if (!p) return
+    this.cued = null
     this.reveal()
-    p.setQueue(event.detail.queue, { startIndex: event.detail.startIndex, autoplay: true })
+    p.setQueue(queue, { startIndex, autoplay: true })
+  }
+
+  // Shows the cued queue's first track without fetching audio, because that fetch counts as a listen.
+  cue(event) {
+    this.cued = event.detail
+    this.reveal()
+    this.showTrack(this.cued.queue[this.cued.startIndex])
   }
 
   toggle() {
+    if (this.cued) return this.start(this.cued.queue, this.cued.startIndex)
     const p = engine()
     if (p) p.toggle()
   }
 
   trackChanged(event) {
-    const t = event.detail.track
+    this.showTrack(event.detail.track)
+  }
+
+  showTrack(t) {
     this.titleTarget.textContent = t.title || ''
     this.titleTarget.href = t.trackUrl || '#'
     this.artistTarget.textContent = t.artist || ''
@@ -96,7 +112,9 @@ export default class extends Controller {
   // embedded in every tracklist row. The token guards against a slow response
   // for a track the listener has already skipped past.
   loadWaveform(url) {
-    if (!this.hasWaveformPointsTarget) return
+    // a cued track changes to itself when play starts, and its waveform is already here
+    if (!this.hasWaveformPointsTarget || url === this.waveformUrl) return
+    this.waveformUrl = url
     this.waveformPointsTarget.setAttribute('points', '')
     if (!url) return
     const token = (this.waveformToken = (this.waveformToken || 0) + 1)
@@ -180,7 +198,7 @@ export default class extends Controller {
 
   seek(e) {
     const p = engine()
-    if (!p) return
+    if (!p || this.cued) return
     const rect = this.waveformTarget.getBoundingClientRect()
     const position = (e.clientX - rect.left) / rect.width
     p.seek(position)
