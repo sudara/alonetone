@@ -152,6 +152,12 @@ class User < ApplicationRecord
   has_one :patron, dependent: :destroy
 
   # tokens and activation
+  PASSWORD_RESET_LIFETIME = 15.minutes
+
+  generates_token_for :password_reset, expires_in: PASSWORD_RESET_LIFETIME do
+    Digest::SHA256.hexdigest([salt, email, perishable_token].to_json)
+  end
+
   def clear_token!
     update_attribute(:perishable_token, nil)
   end

@@ -16,7 +16,7 @@
   <% end %>
   <%= csrf_meta_tag %>
   <%= render partial: 'shared/javascript_payload' %>
-  <%= render partial: 'shared/analytics' %>
+  <%= render partial: 'shared/analytics' unless controller_name == 'password_resets' %>
 </head>
 
 <body class="<%= yield :body_class %>"

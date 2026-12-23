@@ -1,8 +1,11 @@
 class UserNotification < ApplicationMailer
   def forgot_password(user)
-    @user = user
-    @url = edit_password_reset_url(@user.perishable_token)
+    @url = edit_password_reset_url(token: user.generate_token_for(:password_reset))
     mail to: user.email, subject: "[#{hostname}] Change your password"
+  end
+
+  def password_reset_confirmation(user)
+    mail to: user.email, subject: "[#{hostname}] Your password was reset"
   end
 
   def signup(user)

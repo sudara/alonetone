@@ -6,6 +6,7 @@ waiting:
   details: I can't wait to get in, here's my link with some amount of detail
 
 approved:
+  status: approved
   login: newmusician
   email: newmusician@domain.com
   entity_type: musician

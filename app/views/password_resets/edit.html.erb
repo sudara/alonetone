@@ -1,3 +1,6 @@
+<% content_for :head do %>
+  <%= turbo_exempts_page_from_cache %>
+<% end %>
 <div class="box password_reset">
   <%= render partial: 'shared/errors', locals: { errors: @user.errors } %>
   <% if @newly_invited_user %>
@@ -7,12 +10,13 @@
   <% end %>
   <div id="login" class="static_content">
     <%= form_with model: @user, url: password_reset_path, method: :put do |f| %>
+      <%= hidden_field_tag :token, @token %>
       <%= f.label :password, 'Pick a new password'%>
       <%= f.password_field :password, autocomplete: "new-password" %><br/>
 
       <%= f.label :password_confirmation, 'Type it one more time...'%>
       <%= f.password_field :password_confirmation, autocomplete: "new-password" %><br>
-      <%= f.submit "Come on in..." %>
+      <%= f.submit(@newly_invited_user ? "Come on in..." : "Reset my password") %>
     <% end %>
   </div>
 </div>

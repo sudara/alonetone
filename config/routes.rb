@@ -84,7 +84,9 @@ Rails.application.routes.draw do
   get 'events/rpmchallenge' => 'pages#rpm_challenge'
   get 'events/24houralbum' =>  'pages#twentyfour'
 
-  resources :password_resets, :comments, :user_sessions, :groups
+  resource :password_reset, path: 'password_resets', only: %i[create edit update]
+  get 'password_resets/:invitation_token/edit', to: 'password_resets#invitation', as: :edit_invitation
+  resources :comments, :user_sessions, :groups
 
   get 'about/' => 'pages#about'
   get 'about/why-i-built-alonetone' => 'pages#why'

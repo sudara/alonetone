@@ -51,7 +51,7 @@ newly_approved:
   crypted_password: <%= scrypt("test" + salt) %>
   created_at: <%= 1.days.ago.to_formatted_s :db %>
   updated_at: <%= 1.days.ago.to_formatted_s :db %>
-  perishable_token: 8eou87daoeuhdtn
+  perishable_token: newmusician_invite
 
 # moderator
 sandbags:
