@@ -655,6 +655,21 @@ RSpec.describe AssetsController, type: :request do
       }.to have_enqueued_job(AssetNotificationJob).exactly(:twice).and have_enqueued_job(WaveformExtractJob)
     end
 
+    it "does not notify followers until an unpublished upload is published" do
+      users(:sudara).add_or_remove_followee(user.id)
+
+      expect {
+        post '/arthur/tracks', params: {
+          asset_data: [fixture_file_upload('muppets.mp3', 'audio/mpeg')],
+          commit: "Upload, but don't publish"
+        }
+      }.not_to have_enqueued_job(AssetNotificationJob)
+
+      asset = user.assets.find_by(permalink: 'old-muppet-men-booing')
+      expect(asset).to be_private
+      expect { asset.publish! }.to have_enqueued_job(AssetNotificationJob).exactly(:once)
+    end
+
     it 'should successfully upload 2 mp3s' do
       post '/arthur/tracks', params: {
         asset_data: [

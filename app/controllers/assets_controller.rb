@@ -137,7 +137,7 @@ class AssetsController < ApplicationController
       flash[:ok] = "#{flashes}<br/>You had ID3 tags in place so we created an album for you".html_safe
       redirect_to edit_user_playlist_path(@user, @playlist)
     elsif saved_assets.present?
-      notify_followers_of(saved_assets)
+      notify_followers_of(saved_assets) unless dont_publish_param?
       if saved_assets.count == 1
         redirect_to edit_user_track_path(current_user, saved_assets.first)
       else
