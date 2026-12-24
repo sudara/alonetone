@@ -6,7 +6,27 @@
 @source "../../views/layouts/admin.html.erb";
 @source "../../javascript/controllers";
 
+@font-face {
+  font-family: "Alright Sans";
+  src: url("https://cdn.alonetone.com/fonts/Alright-v2-Normal-Regular-latin1-tnum.woff2") format("woff2");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Alright Sans";
+  src: url("https://cdn.alonetone.com/fonts/Alright-v2-Normal-Medium-latin1-tnum.woff2") format("woff2");
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: "Alright Sans";
+  src: url("https://cdn.alonetone.com/fonts/Alright-v2-Normal-Bold-latin1-tnum.woff2") format("woff2");
+  font-weight: 700;
+}
+
 @theme {
+  --font-sans: "Alright Sans", sans-serif;
+
   --color-surface: #151414;
   --color-surface-raised: #1d1b1b;
   --color-surface-overlay: #232120;
