@@ -6,6 +6,8 @@ class Comment < ActiveRecord::Base
     softcore hardcore credit repayment anal masturbate slut fetish nude viagra blowjob bondage
   ].freeze
 
+  normalizes :referrer, :user_agent, with: ->(value) { value.first(255) }
+
   scope :recent,             -> { order('comments.id DESC') }
   scope :only_public,        -> { recent.where(is_spam: false).where(private: false) }
   scope :by_member,          -> { recent.where('commenter_id IS NOT NULL') }
@@ -103,8 +105,6 @@ class Comment < ActiveRecord::Base
   before_create :disallow_dupes, :set_user
   after_create :increment_counters
   after_destroy :decrement_counters
-
-  before_save :truncate_user_agent
 
   include Rakismet::Model
   rakismet_attrs  author: proc { author_name },
@@ -208,10 +208,6 @@ class Comment < ActiveRecord::Base
   def is_deliverable?
     !is_spam? && commentable.instance_of?(Asset) &&
       user.email_comments? && (user != commenter)
-  end
-
-  def truncate_user_agent
-    self.user_agent = user_agent.try(:slice, 0, 255)
   end
 
   def self.over_rate_limit_for_ip?(remote_ip)

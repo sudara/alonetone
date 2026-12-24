@@ -43,6 +43,17 @@ RSpec.describe CommentsController, type: :request do
     end
   end
 
+  it "saves a comment from a visitor with a very long referrer and user agent" do
+    params = { comment: { body: "lovely", private: "0", commentable_type: "Asset", commentable_id: assets(:valid_mp3).id } }
+    referrer = "https://alonetone.com/sudara/tracks/song?fbclid=#{'x' * 300}"
+    user_agent = "webkit #{'x' * 300}"
+    expect do
+      post "/comments", params: params, headers: { 'referer' => referrer, 'user-agent' => user_agent }
+    end.to change(Comment, :count).by(1)
+    expect(response).to have_http_status(201)
+    expect(Comment.last).to have_attributes(referrer: referrer.first(255), user_agent: user_agent.first(255))
+  end
+
   context "when Akismet flags a comment" do
     let!(:asset) { assets(:valid_mp3) }
 
