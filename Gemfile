@@ -34,8 +34,7 @@ gem 'nokogiri'
 gem 'commonmarker'
 gem 'country_select'
 gem 'local_time'
-# Pagy majors rewrite the API and our initializer patches its internals
-gem 'pagy', '~> 43.5'
+gem 'pagy'
 
 # external services
 gem 'rakismet'
