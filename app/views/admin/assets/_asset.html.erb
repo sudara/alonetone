@@ -19,7 +19,7 @@
       </div>
       <p class="truncate text-sm text-fg-muted">
         <% if asset.possibly_deleted_user %>
-          by <%= link_to asset.possibly_deleted_user.login, admin_possibly_deleted_user_path(asset.possibly_deleted_user.login), class: "hover:text-fg" %>
+          by <%= admin_link_to_user asset.possibly_deleted_user.login, asset.possibly_deleted_user, class: "hover:text-fg" %>
         <% else %>
           by a permanently deleted account
         <% end %>

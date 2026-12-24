@@ -333,6 +333,14 @@ RSpec.describe Admin::UsersController, type: :request do
         expect(response.body).to include('public profile')
       end
 
+      it "links the user's name to the public profile instead of back to the same page" do
+        user = users(:sudara)
+        name_links = Nokogiri::HTML(response.body).css('main a')
+          .select { |link| [user.login, "@#{user.login}"].include?(link.text) }
+        expect(name_links.map(&:text)).to include(user.login, "@#{user.login}")
+        expect(name_links.map { |link| link['href'] }.uniq).to eq([user_home_path(user)])
+      end
+
       it 'should display users assets' do
         expect(response.body).to match(/Tracks/)
         expect(response.body).to match(/Very good song/)
@@ -364,6 +372,31 @@ RSpec.describe Admin::UsersController, type: :request do
       it 'should display users assets' do
         expect(response.body).to match(/song1/)
       end
+
+      it "shows the user's name as plain text, since there is no other page to open" do
+        main = Nokogiri::HTML(response.body).at_css('main')
+        expect(main.at_css("#user_#{users(:arthur).id}").text).to include(users(:arthur).display_name)
+        expect(main.css('a').map { |link| link['href'] })
+          .not_to include(admin_possibly_deleted_user_path('arthur'), user_home_path('arthur'))
+      end
+    end
+
+    it "links the user's name to the public profile after a restore on the page" do
+      user = users(:arthur)
+      UserCommand.new(user).soft_delete_with_relations
+      put restore_admin_user_path(id: user.login, row: true),
+        headers: { 'HTTP_REFERER' => admin_possibly_deleted_user_url(user.login) }, as: :turbo_stream
+      name_link = Nokogiri::HTML(response.body).css('a').find { |link| link.text == user.display_name }
+      expect(name_link['href']).to eq(user_home_path(user))
+    end
+
+    it "shows the user's name as plain text after a delete on the page" do
+      user = users(:arthur)
+      put delete_admin_user_path(id: user.login, row: true),
+        headers: { 'HTTP_REFERER' => admin_possibly_deleted_user_url(user.login) }, as: :turbo_stream
+      name = user.reload.display_name
+      expect(response.body).to include(name)
+      expect(Nokogiri::HTML(response.body).css('a').map(&:text)).not_to include(name)
     end
   end
 end

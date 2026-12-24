@@ -4,7 +4,7 @@
   <div class="<%= class_names("space-y-2", "opacity-70" => inactive) %>">
     <div class="flex flex-wrap items-center gap-2">
       <% if comment.commenter %>
-        <%= link_to "@#{comment.commenter.login}", admin_possibly_deleted_user_path(comment.commenter.login), class: class_names(
+        <%= admin_link_to_user "@#{comment.commenter.login}", comment.commenter, plain_class: "font-semibold text-fg-muted", class: class_names(
               "font-semibold hover:underline",
               "text-accent" => !inactive,
               "text-fg-muted hover:text-fg" => inactive

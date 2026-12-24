@@ -6,7 +6,7 @@
       <div class="size-10 shrink-0 overflow-hidden rounded-full bg-surface-overlay"><%= user_image(user, variant: :large_avatar) %></div>
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <%= link_to user.display_name, admin_possibly_deleted_user_path(user.login), class: class_names(
+          <%= admin_link_to_user user.display_name, user, plain_class: "truncate font-semibold text-fg-muted", class: class_names(
                 "truncate font-semibold hover:underline",
                 "text-accent" => !inactive,
                 "text-fg-muted hover:text-fg" => inactive

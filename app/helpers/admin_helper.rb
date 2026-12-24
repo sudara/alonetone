@@ -61,6 +61,16 @@ module AdminHelper
 
   def admin_btn(kind) = ADMIN_BTN.fetch(kind)
 
+  def admin_link_to_user(name, user, plain_class: nil, **link_options)
+    admin_page = admin_possibly_deleted_user_path(user.login)
+    # a row re-rendered after a button press belongs to the page the button was on
+    viewed_page = request.format.turbo_stream? ? URI(request.referer.to_s).path : request.path
+    return link_to(name, admin_page, **link_options) unless viewed_page == admin_page
+    return tag.span(name, class: plain_class) if user.soft_deleted?
+
+    link_to(name, user_home_path(user), **link_options)
+  end
+
   def admin_ip_lookup_url(ip)
     "https://www.abuseipdb.com/check/#{ERB::Util.url_encode(ip.to_s)}"
   end
