@@ -8,7 +8,7 @@ module Admin
     def index
       @admin_title = 'Users'
       @pagy, @users = pagy(User.filter_by(permitted_params[:filter_by]).includes(:profile, :avatar_image_blob))
-      @same_ip_counts = User.where(current_login_ip: @users.map(&:current_login_ip).compact).group(:current_login_ip).count
+      @same_ip_counts = same_ip_counts_for(@users)
     end
 
     def shared_ips

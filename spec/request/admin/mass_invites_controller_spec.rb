@@ -20,6 +20,29 @@ RSpec.describe Admin::MassInvitesController, type: :request do
       expect(response.body).to match_css('[data-mass-invite]', count: MassInvite.where(archived: true).count)
     end
 
+    it 'can open the users of a mass invite from the overview' do
+      get '/admin/mass_invites'
+      users_path = admin_mass_invite_path(mass_invites(:cheese_eating_challenge))
+      expect(response.body).to match_css("[data-mass-invite] a[href='#{users_path}']")
+    end
+
+    it 'sees every user who signed up through a mass invite, deleted ones included' do
+      mass_invite = mass_invites(:cheese_eating_challenge)
+      mass_invite.users << [users(:arthur), users(:aaron)]
+      users(:aaron).soft_delete
+      get admin_mass_invite_path(mass_invite)
+      expect(response).to have_http_status(:ok)
+      user_rows = Nokogiri::HTML(response.body).css('main [id^="user_"]').map { |row| row['id'] }
+      expect(user_rows).to eq(["user_#{users(:aaron).id}", "user_#{users(:arthur).id}"])
+    end
+
+    it 'does not link a mass invite to the page it is already on' do
+      mass_invite = mass_invites(:cheese_eating_challenge)
+      get admin_mass_invite_path(mass_invite)
+      expect(response.body).to include(CGI.escapeHTML(mass_invite.name))
+      expect(response.body).not_to match_css("main a[href='#{admin_mass_invite_path(mass_invite)}']")
+    end
+
     it 'sees a form to create a new mass invite' do
       get '/admin/mass_invites/new'
       expect(response).to have_http_status(:ok)

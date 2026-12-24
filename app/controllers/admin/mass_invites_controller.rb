@@ -7,6 +7,13 @@ module Admin
       @pagy, @mass_invites = pagy(filtered_mass_invites)
     end
 
+    def show
+      @mass_invite = MassInvite.find_by!(token: params[:token])
+      @admin_title = @mass_invite.name
+      @pagy, @users = pagy(@mass_invite.users.with_deleted.with_preloads.order('mass_invite_signups.id DESC'))
+      @same_ip_counts = same_ip_counts_for(@users)
+    end
+
     def new
       @admin_title = 'New Mass Invite'
       @mass_invite = MassInvite.new

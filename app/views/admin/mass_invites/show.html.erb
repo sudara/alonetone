@@ -1,0 +1,11 @@
+<div class="space-y-4">
+  <%= render @mass_invite %>
+
+  <% if @users.any? %>
+    <div class="space-y-3"><%= render partial: 'admin/users/user', collection: @users %></div>
+  <% else %>
+    <p class="rounded-xl border border-border bg-surface-raised p-6 text-sm text-fg-muted">No users here.</p>
+  <% end %>
+
+  <%= render 'admin/shared/pagination' %>
+</div>
