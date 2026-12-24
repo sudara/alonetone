@@ -14,6 +14,12 @@ RSpec.describe 'Admin shell', type: :request do
       expect(response.body).to include('admin-nav-toggle')
     end
 
+    it 'links back to the public site from the sidebar' do
+      get admin_users_path
+      link = Nokogiri::HTML(response.body).css('aside a').find { |a| a.text.strip == '← back to alonetone' }
+      expect(link['href']).to eq(root_path)
+    end
+
     it 'renders the dashboard charts and moderation badges' do
       get admin_path
       expect(response).to have_http_status(:ok)
