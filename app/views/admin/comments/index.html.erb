@@ -1,9 +1,17 @@
 <% pills = [
-  { label: 'All', url: admin_comments_path, active: params[:filter_by].blank? },
+  { label: 'All', url: admin_comments_path, active: params[:filter_by].blank? && params[:q].blank? },
   { label: 'Spam', url: admin_comments_path(filter_by: 'is_spam'), active: params[:filter_by] == 'is_spam' }
 ] %>
 
 <div class="space-y-4">
+  <%= form_with url: admin_comments_path, method: :get, class: "flex gap-2" do |form| %>
+    <%= form.search_field :q,
+          value: params[:q],
+          placeholder: "Search text, login, email, or IP…",
+          class: "w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-faint focus:border-accent focus:outline-none" %>
+    <%= form.submit "Search", name: nil, class: "shrink-0 cursor-pointer rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-accent-fg hover:bg-accent-hover" %>
+  <% end %>
+
   <%= render 'admin/shared/filter_pills', pills: pills %>
 
   <% if @comments.any? %>

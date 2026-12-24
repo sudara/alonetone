@@ -4,7 +4,7 @@ module Admin
 
     def index
       @admin_title = 'Comments'
-      @pagy, @comments = pagy(Comment.filter_by(permitted_params[:filter_by]).includes(:commenter, possibly_deleted_asset: :possibly_deleted_user))
+      @pagy, @comments = pagy(filtered_comments.includes(:commenter, possibly_deleted_asset: :possibly_deleted_user))
     end
 
     def unspam
@@ -28,8 +28,14 @@ module Admin
       end
     end
 
+    def filtered_comments
+      return Comment.search(permitted_params[:q]) if permitted_params[:q].present?
+
+      Comment.filter_by(permitted_params[:filter_by])
+    end
+
     def permitted_params
-      params.permit(:filter_by)
+      params.permit(:filter_by, :q)
     end
 
     def set_comment

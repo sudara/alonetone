@@ -25,6 +25,27 @@ class Comment < ActiveRecord::Base
     end
   end
 
+  # Every part uses its own index. With an OR, MySQL would read the whole table.
+  def self.search(query)
+    query = query.strip
+    commenter = "#{sanitize_sql_like(query.delete_prefix('@'))}%"
+    matches = [
+      where('MATCH(comments.body) AGAINST (? IN BOOLEAN MODE)', fulltext_query(query)),
+      where(commenter_id: User.with_deleted.where('login LIKE :q OR email LIKE :q', q: commenter).select(:id)),
+      where(remote_ip: query)
+    ]
+    live_or_spam = with_deleted.where(deleted_at: nil).or(with_deleted.where(is_spam: true))
+
+    live_or_spam.with(matches: matches.map { |match| match.with_deleted.select(:id) })
+      .where('comments.id IN (SELECT id FROM matches)').recent
+  end
+
+  # one word matches as the start of a word, several words match as a phrase
+  def self.fulltext_query(query)
+    query.match?(/\A[[:alnum:]_]+\z/) ? "#{query}*" : %("#{query.delete('"')}")
+  end
+  private_class_method :fulltext_query
+
   DISPLAY_ASSOCIATIONS = {
     commenter: [:profile, { avatar_image_attachment: :blob }],
     commentable: { user: [:profile, :settings, { avatar_image_attachment: :blob }] }
@@ -241,8 +262,10 @@ end
 # Indexes
 #
 #  by_user_id_type_spam_private                                (user_id,commentable_type,is_spam,private)
+#  index_comments_on_body                                      (body)
 #  index_comments_on_commentable_id                            (commentable_id)
 #  index_comments_on_commentable_type_and_is_spam_and_private  (commentable_type,is_spam,private)
 #  index_comments_on_commenter_id                              (commenter_id)
 #  index_comments_on_deleted_at_and_created_at                 (deleted_at,created_at)
+#  index_comments_on_remote_ip                                 (remote_ip)
 #
