@@ -20,6 +20,8 @@ bundle exec rubocop      # linter (rules in .rubocop.yml — loose: Metrics/* bu
 bundle exec rails db:reset  # reset DB and reload seeds (programmatic, not a dump)
 ```
 
+Local servers must always be reachable from a phone on the same network. Start them with `-b 0.0.0.0` (`bin/dev` already does), and give links with the Mac's network address (`ipconfig getifaddr en0`), not `localhost`.
+
 Seed logins: `owner`, `moderator`, `musician`, `marieh`, `carole`, `petere`; password `testing123` for all.
 
 Feature specs run in headless chromium via Playwright (`capybara-playwright-driver`), registered as `Capybara.default_driver = :alonetone` in `spec/rails_helper.rb`. Run `HEADED=1 bundle exec rspec spec/features/...` to watch the browser. The `playwright` npm package and `npx playwright install chromium` are required dev dependencies. Fixtures are global (`config.global_fixtures = :all`) and fixtures + support helpers get auto-included.
