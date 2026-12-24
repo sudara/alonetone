@@ -209,6 +209,23 @@ RSpec.describe Asset, type: :model do
       end.to have_enqueued_job(WaveformExtractJob)
     end
 
+    it "stores the mp3 before it schedules the waveform job" do
+      stored = nil
+      allow(WaveformExtractJob).to receive(:perform_later) do |id|
+        blob = Asset.find(id).audio_file.blob
+        stored = blob.service.exist?(blob.key)
+      end
+      user.assets.create!(title: 'Smallest', audio_file: fixture_file_upload('smallest.mp3', 'audio/mpeg'))
+      expect(stored).to be true
+    end
+
+    it "schedules one waveform job when the mp3 is replaced, and none for other changes" do
+      asset = user.assets.create!(title: 'Smallest', audio_file: fixture_file_upload('smallest.mp3', 'audio/mpeg'))
+      expect { asset.update!(audio_file: fixture_file_upload('muppets.mp3', 'audio/mpeg')) }
+        .to have_enqueued_job(WaveformExtractJob).with(asset.id).once
+      expect { asset.update!(title: 'Muppets') }.not_to have_enqueued_job(WaveformExtractJob)
+    end
+
     it "does not create with an empty MP3" do
       asset = user.assets.create(
         title: 'Empty',

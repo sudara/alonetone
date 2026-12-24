@@ -62,11 +62,11 @@ class Asset < ApplicationRecord
     source: :user,
     through: :tracks
 
-  after_commit :create_waveform, on: :create
-
-  # We have to define attachments last to make the Active Record callbacks
-  # fire in the right order.
   has_one_attached :audio_file
+
+  # Callbacks run in the order they are defined, and the waveform job needs the stored mp3.
+  after_save -> { @new_audio_file = true }, if: -> { attachment_changes.key?('audio_file') }
+  after_commit :create_waveform, if: -> { @new_audio_file }
 
   include Rakismet::Model
   rakismet_attrs  author: proc { user.name },
@@ -200,6 +200,7 @@ class Asset < ApplicationRecord
   end
 
   def create_waveform
+    @new_audio_file = false
     WaveformExtractJob.perform_later(id)
   end
 
