@@ -7,7 +7,7 @@ module Admin
 
     def index
       @admin_title = 'Users'
-      @pagy, @users = pagy(User.filter_by(permitted_params[:filter_by]).includes(:profile, :avatar_image_blob))
+      @pagy, @users = pagy(filtered_users.with_preloads)
       @same_ip_counts = same_ip_counts_for(@users)
     end
 
@@ -104,8 +104,14 @@ module Admin
       end
     end
 
+    def filtered_users
+      return User.search(permitted_params[:q]) if permitted_params[:q].present?
+
+      User.filter_by(permitted_params[:filter_by])
+    end
+
     def permitted_params
-      params.permit(:filter_by)
+      params.permit(:filter_by, :q)
     end
 
     def users_by_shared_ip_preview(ips)

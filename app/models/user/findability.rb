@@ -18,14 +18,9 @@ class User < ApplicationRecord
         where(conditions.join(" OR "))
       end
 
-      def search(query, options = {})
-        with_scope find: { conditions: build_search_conditions(query) } do
-          find :all, options
-        end
-      end
-
-      def build_search_conditions(query)
-        query && ['LOWER(display_name) LIKE :q OR LOWER(login) LIKE :q', { q: "%#{query}%" }]
+      def search(query)
+        term = "%#{sanitize_sql_like(query.strip)}%"
+        with_deleted.where('email LIKE :q OR login LIKE :q OR display_name LIKE :q', q: term).recent
       end
 
       # feeds the users/index subnav

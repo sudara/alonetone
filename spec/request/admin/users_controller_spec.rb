@@ -240,6 +240,51 @@ RSpec.describe Admin::UsersController, type: :request do
     end
   end
 
+  describe 'searching' do
+    def page = Nokogiri::HTML(response.body)
+    def found = page.css('main [id^="user_"]').map { |row| row['id'].delete_prefix('user_').to_i }
+
+    def search_for(text)
+      get admin_users_path
+      get admin_users_path, params: { page.at_css('main input[type="search"]')['name'] => text }
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "finds users by login, email or display name, deleted ones included" do
+      users(:arthur).soft_delete
+      users(:henri_willig).update_columns(display_name: 'Cheese Wizard')
+
+      search_for('arthu')
+      expect(found).to eq([users(:arthur).id])
+      search_for('henriwillig@example.com')
+      expect(found).to eq([users(:henri_willig).id])
+      search_for(' cheese wiz ')
+      expect(found).to eq([users(:henri_willig).id])
+    end
+
+    it "keeps the search on the next page when it has a dot" do
+      copies = Array.new(25) do |i|
+        users(:arthur).attributes.except('id').merge('login' => "copy#{i}", 'email' => "copy#{i}@mail.example.org")
+      end
+      User.insert_all!(copies)
+
+      search_for('mail.example.org')
+      first_page = found
+      get page.css('main a').find { |link| link.text == 'Next →' }['href']
+
+      expect(response).to have_http_status(:ok)
+      expect(first_page.size + found.size).to eq(25)
+      expect(first_page & found).to be_empty
+      expect(page.at_css('main input[type="search"]')['value']).to eq('mail.example.org')
+    end
+
+    it "can search for the name of a filter" do
+      users(:henri_willig).update_columns(display_name: 'Invited')
+      search_for('invited')
+      expect(found).to eq([users(:henri_willig).id])
+    end
+  end
+
   describe '#index' do
     before :each do
       users(:arthur).update(deleted_at: Time.now - 1.week)

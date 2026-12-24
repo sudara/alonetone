@@ -326,9 +326,6 @@ class User < ApplicationRecord
       with_deleted.where(is_spam: false).recent
     when "invited"
       joins(:mass_invite_signup).order('created_at DESC')
-    when String
-      term = "%#{sanitize_sql_like(filter)}%"
-      with_deleted.where('email LIKE :q OR login LIKE :q OR display_name LIKE :q', q: term).recent
     else
       with_deleted.recent
     end
