@@ -34,7 +34,7 @@ module Admin
     def show
       @admin_title = @user.name
       @assets_pagy, @assets = pagy(@user.assets.with_deleted, limit: 5)
-      @comment_pagy, @comments = pagy(@user.comments_made.with_deleted, limit: 5)
+      @comment_pagy, @comments = pagy(@user.comments_made.with_deleted.includes(possibly_deleted_asset: :possibly_deleted_user), limit: 5)
     end
 
     def delete

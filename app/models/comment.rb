@@ -65,6 +65,18 @@ class Comment < ActiveRecord::Base
   belongs_to :user, optional: true
 
   belongs_to :commentable, polymorphic: true, touch: true
+
+  belongs_to :possibly_deleted_asset,
+    -> { with_deleted },
+    class_name: 'Asset',
+    foreign_key: 'commentable_id',
+    optional: true
+
+  # old blog comments can have the same commentable_id as an asset
+  def possibly_deleted_asset
+    super if commentable_type == 'Asset'
+  end
+
   validates_length_of :body, within: 1..2000
 
   before_create :disallow_dupes, :set_user

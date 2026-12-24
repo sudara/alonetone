@@ -1,19 +1,23 @@
 <% inactive = comment.is_spam? %>
+<% link_class = class_names("font-semibold hover:underline", "text-accent" => !inactive, "text-fg-muted hover:text-fg" => inactive) %>
 
 <%= tag.div id: dom_id(comment), class: "rounded-xl border border-border bg-surface-raised p-4" do %>
   <div class="<%= class_names("space-y-2", "opacity-70" => inactive) %>">
-    <div class="flex flex-wrap items-center gap-2">
+    <p class="wrap-anywhere text-fg-muted">
       <% if comment.commenter %>
-        <%= admin_link_to_user "@#{comment.commenter.login}", comment.commenter, plain_class: "font-semibold text-fg-muted", class: class_names(
-              "font-semibold hover:underline",
-              "text-accent" => !inactive,
-              "text-fg-muted hover:text-fg" => inactive
-            ) %>
+        <%= admin_link_to_user "@#{comment.commenter.login}", comment.commenter, plain_class: "font-semibold", class: link_class %>
       <% else %>
-        <span class="font-semibold text-fg-muted">guest</span>
+        <span class="font-semibold">guest</span>
       <% end %>
-      <% if comment.is_spam? %><span class="rounded-full bg-surface-overlay px-2 py-0.5 text-xs text-fg-muted">spam</span><% end %>
-    </div>
+      <% if (asset = comment.possibly_deleted_asset) && (track_owner = asset.possibly_deleted_user) %>
+        commented on
+        <%= link_to_unless asset.soft_deleted?, asset.name, user_track_path(track_owner, asset, anchor: dom_id(comment)), class: link_class do |name| %>
+          <span class="font-semibold"><%= name %></span>
+        <% end %>
+        by <%= admin_link_to_user track_owner.login, track_owner, class: "hover:text-fg" %>
+      <% end %>
+      <% if comment.is_spam? %><span class="ml-1 rounded-full bg-surface-overlay px-2 py-0.5 text-xs">spam</span><% end %>
+    </p>
     <p class="text-xs text-fg-faint">
       <%= comment.created_at.strftime("%b %d, %Y") %><% if comment.commenter&.email %> · <%= comment.commenter.email %><% end %><% if comment.remote_ip %> · <%= comment.remote_ip %><% end %>
     </p>

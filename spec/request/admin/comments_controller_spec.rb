@@ -78,6 +78,53 @@ RSpec.describe Admin::CommentsController, type: :request do
   end
 
   describe "#index" do
+    def row_for(comment)
+      Nokogiri::HTML(response.body).at_css("#comment_#{comment.id}")
+    end
+
+    it "links to the comment on the public page of its track" do
+      comment = comments(:public_comment_on_asset_by_user)
+      track = comment.commentable
+
+      get admin_comments_path
+
+      link = row_for(comment).css('a').find { |a| a.text == track.name }
+      expect(link['href']).to eq(user_track_path(track.user, track, anchor: "comment_#{comment.id}"))
+      expect(row_for(comment).text.squish)
+        .to start_with("@#{comment.commenter.login} commented on #{track.name} by #{track.user.login}")
+    end
+
+    it "says guest when the commenter had no account" do
+      comment = comments(:public_comment_on_asset_by_guest)
+      track = comment.commentable
+
+      get admin_comments_path
+
+      expect(row_for(comment).text.squish).to start_with("guest commented on #{track.name} by #{track.user.login}")
+    end
+
+    it "names a deleted track without a link, because it has no public page" do
+      comment = comments(:public_comment_on_asset_by_user)
+      track = comment.commentable
+      track.soft_delete
+
+      get admin_comments_path
+
+      expect(row_for(comment).text).to include(track.name)
+      expect(row_for(comment).css('a').map(&:text)).not_to include(track.name)
+    end
+
+    it "does not name a track on an old blog comment with the same id as a track" do
+      comment = comments(:public_comment_on_asset_by_user)
+      track = comment.commentable
+      comment.update_columns(commentable_type: 'Update')
+
+      get admin_comments_path
+
+      expect(row_for(comment).text).not_to include(track.name)
+      expect(row_for(comment).text).not_to include('commented on')
+    end
+
     it "mutes spam rows without a danger border" do
       comment = comments(:public_spam_comment_on_asset_by_user)
 
